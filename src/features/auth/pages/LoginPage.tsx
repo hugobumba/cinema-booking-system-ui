@@ -1,0 +1,78 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Alert, Box, Button, Paper, Stack, TextField, Typography } from '@mui/material'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { loginRequest } from '../api/authApi'
+import { loginSchema, type LoginFormValues } from '../validation/authSchemas'
+import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
+
+export function LoginPage() {
+  const navigate = useNavigate()
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  })
+
+  const onSubmit = handleSubmit(async (values) => {
+    setFormError(null)
+
+    try {
+      await loginRequest(values)
+      navigate('/')
+    } catch (error) {
+      setFormError(getApiErrorMessage(error, 'Could not sign in with these credentials'))
+    }
+  })
+
+  return (
+    <Box sx={{ maxWidth: 480, mx: 'auto' }}>
+      <Paper sx={{ p: 4 }}>
+        <Stack component="form" spacing={2} onSubmit={onSubmit} noValidate>
+          <Typography variant="h4" component="h1">
+            Sign in
+          </Typography>
+          <Typography color="text.secondary">Use your account to continue.</Typography>
+
+          {formError ? <Alert severity="error">{formError}</Alert> : null}
+
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            error={Boolean(errors.email)}
+            helperText={errors.email?.message}
+            {...register('email')}
+          />
+
+          <TextField
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            error={Boolean(errors.password)}
+            helperText={errors.password?.message}
+            {...register('password')}
+          />
+
+          <Button type="submit" variant="contained" disabled={isSubmitting}>
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
+          </Button>
+
+          <Typography variant="body2" color="text.secondary">
+            No account yet? <RouterLink to="/register">Create one</RouterLink>
+          </Typography>
+        </Stack>
+      </Paper>
+    </Box>
+  )
+}
+
