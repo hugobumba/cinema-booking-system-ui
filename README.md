@@ -33,3 +33,11 @@ src/
   features/    # módulos por funcionalidade
   shared/      # tema, layout, api e utilitários
 ```
+
+## Auth Security Notes
+
+- Access token is persisted in `localStorage` for UX simplicity.
+- This approach is vulnerable to token theft in case of XSS.
+- UI logout clears local state, cache, and storage, but it does not revoke JWT server-side.
+- API token expiration is enforced on protected endpoints; expired sessions are cleared after a `401` response.
+
