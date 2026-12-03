@@ -1,4 +1,5 @@
-import { Alert, Stack, Typography } from '@mui/material'
+import { Alert, Button, Stack, Typography } from '@mui/material'
+import { Link as RouterLink } from 'react-router-dom'
 
 export function CustomerDashboardPage() {
   return (
@@ -10,6 +11,9 @@ export function CustomerDashboardPage() {
         This page is restricted to users with the CUSTOMER role.
       </Typography>
       <Alert severity="success">You are authenticated as a customer.</Alert>
+      <Button component={RouterLink} to="/movies" variant="contained" sx={{ width: 'fit-content' }}>
+        Open catalog
+      </Button>
     </Stack>
   )
 }
