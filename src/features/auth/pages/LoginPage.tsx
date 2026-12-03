@@ -2,14 +2,21 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, Box, Button, Paper, Stack, TextField, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { getDefaultRouteByRole } from '../utils/getDefaultRouteByRole'
 import { loginSchema, type LoginFormValues } from '../validation/authSchemas'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
 
+type LoginRouteState = {
+  from?: {
+    pathname?: string
+  }
+}
+
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login } = useAuth()
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -30,7 +37,11 @@ export function LoginPage() {
 
     try {
       const session = await login(values)
-      navigate(getDefaultRouteByRole(session.role), { replace: true })
+      const state = location.state as LoginRouteState | null
+      const returnPath = state?.from?.pathname
+      const fallbackPath = getDefaultRouteByRole(session.role)
+
+      navigate(returnPath || fallbackPath, { replace: true })
     } catch (error) {
       setFormError(getApiErrorMessage(error, 'Could not sign in with these credentials'))
     }

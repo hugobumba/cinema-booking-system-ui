@@ -7,6 +7,11 @@ type UnauthorizedHandler = () => void
 let resolveAccessToken: AccessTokenResolver = () => null
 let handleUnauthorized: UnauthorizedHandler = () => {}
 
+export function isAuthEndpointUrl(url: string | undefined): boolean {
+  const requestUrl = String(url ?? '')
+  return requestUrl.includes('/api/auth/login') || requestUrl.includes('/api/auth/register')
+}
+
 export const httpClient = axios.create({
   baseURL: env.apiUrl,
   headers: {
@@ -17,7 +22,7 @@ export const httpClient = axios.create({
 httpClient.interceptors.request.use((config) => {
   const token = resolveAccessToken()
 
-  if (token) {
+  if (token && !isAuthEndpointUrl(config.url)) {
     config.headers.set('Authorization', `Bearer ${token}`)
   }
 
@@ -28,8 +33,7 @@ httpClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const status = error.response?.status
-    const requestUrl = String(error.config?.url ?? '')
-    const isAuthEndpoint = requestUrl.includes('/api/auth/login') || requestUrl.includes('/api/auth/register')
+    const isAuthEndpoint = isAuthEndpointUrl(error.config?.url)
 
     if (status === 401 && !isAuthEndpoint) {
       handleUnauthorized()
