@@ -7,6 +7,7 @@ import { RegisterPage } from '../../features/auth/pages/RegisterPage'
 import { CustomerDashboardPage } from '../../features/customer/pages/CustomerDashboardPage'
 import { HomePage } from '../../features/home/pages/HomePage'
 import { MoviesCatalogPage } from '../../features/movies/pages/MoviesCatalogPage'
+import { MovieDetailsPage } from '../../features/movies/pages/MovieDetailsPage'
 
 export function AppRouter() {
   return (
@@ -26,6 +27,7 @@ export function AppRouter() {
 
       <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'CUSTOMER']} />}>
         <Route path="/movies" element={<MoviesCatalogPage />} />
+        <Route path="/movies/:movieId" element={<MovieDetailsPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
