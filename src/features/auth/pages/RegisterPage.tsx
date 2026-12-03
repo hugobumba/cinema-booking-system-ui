@@ -3,12 +3,14 @@ import { Alert, Box, Button, Paper, Stack, TextField, Typography } from '@mui/ma
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
-import { registerRequest } from '../api/authApi'
+import { useAuth } from '../hooks/useAuth'
+import { getDefaultRouteByRole } from '../utils/getDefaultRouteByRole'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
 import { registerSchema, type RegisterFormValues } from '../validation/authSchemas'
 
 export function RegisterPage() {
   const navigate = useNavigate()
+  const { register: registerAccount } = useAuth()
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -28,8 +30,8 @@ export function RegisterPage() {
     setFormError(null)
 
     try {
-      await registerRequest(values)
-      navigate('/')
+      const session = await registerAccount(values)
+      navigate(getDefaultRouteByRole(session.role), { replace: true })
     } catch (error) {
       setFormError(getApiErrorMessage(error, 'Could not register this account'))
     }
@@ -84,4 +86,5 @@ export function RegisterPage() {
     </Box>
   )
 }
+
 

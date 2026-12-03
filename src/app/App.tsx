@@ -6,6 +6,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
 import { AppRouter } from './router/AppRouter'
+import { AuthProvider } from '../features/auth/context/AuthContext'
 import { AppLayout } from '../shared/layouts/AppLayout'
 import { appTheme } from '../shared/theme/appTheme'
 
@@ -17,9 +18,11 @@ export function App() {
       <CssBaseline />
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <AppLayout>
-            <AppRouter />
-          </AppLayout>
+          <AuthProvider>
+            <AppLayout>
+              <AppRouter />
+            </AppLayout>
+          </AuthProvider>
         </BrowserRouter>
       </QueryClientProvider>
     </ThemeProvider>

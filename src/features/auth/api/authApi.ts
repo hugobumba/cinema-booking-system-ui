@@ -1,9 +1,5 @@
-import type { components } from '../../../shared/api/generated/openapi'
 import { httpClient } from '../../../shared/api/httpClient'
-
-type AuthResponse = components['schemas']['AuthResponseDTO']
-type LoginRequest = components['schemas']['LoginRequestDTO']
-type RegisterRequest = components['schemas']['RegisterRequestDTO']
+import type { AuthResponse, LoginRequest, RegisterRequest } from '../types/authTypes'
 
 export async function loginRequest(payload: LoginRequest): Promise<AuthResponse> {
   const response = await httpClient.post<AuthResponse>('/api/auth/login', payload)
@@ -14,4 +10,5 @@ export async function registerRequest(payload: RegisterRequest): Promise<AuthRes
   const response = await httpClient.post<AuthResponse>('/api/auth/register', payload)
   return response.data
 }
+
 
