@@ -136,6 +136,15 @@ export function MovieDetailsPage() {
                     <Typography variant="body2" color="text.secondary">
                       Price: {formatPrice(showtime.price)}
                     </Typography>
+                    <Button
+                      component={RouterLink}
+                      to={`/showtimes/${showtime.id}/reserve`}
+                      variant="contained"
+                      size="small"
+                      sx={{ width: 'fit-content', mt: 0.5 }}
+                    >
+                      Reserve seats
+                    </Button>
                   </Stack>
                 </CardContent>
               </Card>
