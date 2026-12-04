@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute'
 import { AdminDashboardPage } from '../../features/admin/pages/AdminDashboardPage'
+import { AdminManagementPage } from '../../features/admin/pages/AdminManagementPage'
+import { AdminOperationsPage } from '../../features/admin/pages/AdminOperationsPage'
+import { AdminStatsPage } from '../../features/admin/pages/AdminStatsPage'
 import { ForbiddenPage } from '../../features/auth/pages/ForbiddenPage'
 import { LoginPage } from '../../features/auth/pages/LoginPage'
 import { RegisterPage } from '../../features/auth/pages/RegisterPage'
@@ -27,6 +30,9 @@ export function AppRouter() {
 
       <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
         <Route path="/admin" element={<AdminDashboardPage />} />
+        <Route path="/admin/manage" element={<AdminManagementPage />} />
+        <Route path="/admin/operations" element={<AdminOperationsPage />} />
+        <Route path="/admin/stats" element={<AdminStatsPage />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'CUSTOMER']} />}>

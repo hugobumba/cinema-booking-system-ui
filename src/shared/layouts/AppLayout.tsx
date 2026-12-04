@@ -45,6 +45,11 @@ export function AppLayout({ children }: PropsWithChildren) {
                     My reservations
                   </Button>
                 ) : null}
+                {session.role === 'ADMIN' ? (
+                  <Button component={RouterLink} to="/admin/manage" color="inherit">
+                    Admin
+                  </Button>
+                ) : null}
                 <Button component={RouterLink} to="/profile" color="inherit">
                   Profile
                 </Button>
