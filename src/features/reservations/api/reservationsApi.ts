@@ -28,6 +28,13 @@ export async function createReservation(payload: ReservationCreateRequest): Prom
   return response.data
 }
 
+export async function listReservations(userId?: number): Promise<ReservationResponse[]> {
+  const response = await httpClient.get<ReservationResponse[]>('/api/reservations', {
+    params: typeof userId === 'number' ? { userId } : undefined,
+  })
+  return response.data
+}
+
 export async function getReservationById(reservationId: number): Promise<ReservationResponse> {
   const response = await httpClient.get<ReservationResponse>(`/api/reservations/${reservationId}`)
   return response.data
@@ -35,6 +42,11 @@ export async function getReservationById(reservationId: number): Promise<Reserva
 
 export async function confirmReservation(reservationId: number): Promise<ReservationResponse> {
   const response = await httpClient.patch<ReservationResponse>(`/api/reservations/${reservationId}/confirm`)
+  return response.data
+}
+
+export async function cancelReservation(reservationId: number): Promise<ReservationResponse> {
+  const response = await httpClient.patch<ReservationResponse>(`/api/reservations/${reservationId}/cancel`)
   return response.data
 }
 

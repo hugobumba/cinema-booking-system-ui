@@ -5,6 +5,8 @@ import { ForbiddenPage } from '../../features/auth/pages/ForbiddenPage'
 import { LoginPage } from '../../features/auth/pages/LoginPage'
 import { RegisterPage } from '../../features/auth/pages/RegisterPage'
 import { CustomerDashboardPage } from '../../features/customer/pages/CustomerDashboardPage'
+import { MyReservationsPage } from '../../features/customer/pages/MyReservationsPage'
+import { ProfilePage } from '../../features/customer/pages/ProfilePage'
 import { HomePage } from '../../features/home/pages/HomePage'
 import { MoviesCatalogPage } from '../../features/movies/pages/MoviesCatalogPage'
 import { MovieDetailsPage } from '../../features/movies/pages/MovieDetailsPage'
@@ -20,6 +22,7 @@ export function AppRouter() {
 
       <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>
         <Route path="/customer" element={<CustomerDashboardPage />} />
+        <Route path="/customer/reservations" element={<MyReservationsPage />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
@@ -30,6 +33,7 @@ export function AppRouter() {
         <Route path="/movies" element={<MoviesCatalogPage />} />
         <Route path="/movies/:movieId" element={<MovieDetailsPage />} />
         <Route path="/showtimes/:showtimeId/reserve" element={<ShowtimeReservationPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -40,6 +40,14 @@ export function AppLayout({ children }: PropsWithChildren) {
                 <Button component={RouterLink} to="/movies" color="inherit">
                   Catalog
                 </Button>
+                {session.role === 'CUSTOMER' ? (
+                  <Button component={RouterLink} to="/customer/reservations" color="inherit">
+                    My reservations
+                  </Button>
+                ) : null}
+                <Button component={RouterLink} to="/profile" color="inherit">
+                  Profile
+                </Button>
                 <Button onClick={handleLogout} color="inherit">
                   Logout
                 </Button>
