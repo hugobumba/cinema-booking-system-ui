@@ -48,4 +48,3 @@ describe('authSchemas', () => {
     expect(result.success).toBe(false)
   })
 })
-

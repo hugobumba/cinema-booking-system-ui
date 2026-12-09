@@ -212,7 +212,7 @@ export function ShowtimeReservationPage() {
     setSelectedSeatIds(restoredDraft.selectedSeatIds)
     setReservationId(restoredDraft.reservationId)
     setReservation(null)
-  /* eslint-enable react-hooks/set-state-in-effect */
+    /* eslint-enable react-hooks/set-state-in-effect */
     setReservationError(null)
   }, [currentUserId, hasValidShowtimeId, parsedShowtimeId])
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -237,7 +237,11 @@ export function ShowtimeReservationPage() {
       return
     }
 
-    if (currentReservation.status === 'CONFIRMED' || currentReservation.status === 'CANCELLED' || currentReservation.status === 'EXPIRED') {
+    if (
+      currentReservation.status === 'CONFIRMED' ||
+      currentReservation.status === 'CANCELLED' ||
+      currentReservation.status === 'EXPIRED'
+    ) {
       clearReservationDraft(parsedShowtimeId, currentUserId)
     }
   }, [currentReservation, currentUserId, hasValidShowtimeId, parsedShowtimeId])
@@ -260,7 +264,11 @@ export function ShowtimeReservationPage() {
       setReservationError(null)
       setReservation(createdReservation)
       setReservationId(createdReservation.id ?? null)
-      setSelectedSeatIds((createdReservation.seatIds ?? []).filter((value): value is number => typeof value === 'number'))
+      setSelectedSeatIds(
+        (createdReservation.seatIds ?? []).filter(
+          (value): value is number => typeof value === 'number',
+        ),
+      )
       setActiveStep(2)
       queryClient.invalidateQueries({ queryKey: ['seats', 'available', parsedShowtimeId] })
     },
@@ -285,7 +293,11 @@ export function ShowtimeReservationPage() {
   })
 
   const availableSeatIdSet = useMemo(() => {
-    return new Set((availableSeatsQuery.data ?? []).map((seat) => seat.id).filter((value): value is number => typeof value === 'number'))
+    return new Set(
+      (availableSeatsQuery.data ?? [])
+        .map((seat) => seat.id)
+        .filter((value): value is number => typeof value === 'number'),
+    )
   }, [availableSeatsQuery.data])
 
   const effectiveSelectedSeatIds = useMemo(
@@ -319,7 +331,8 @@ export function ShowtimeReservationPage() {
   }, [sortedSeats])
 
   const showtimePrice = showtimeQuery.data?.price
-  const totalPrice = typeof showtimePrice === 'number' ? showtimePrice * effectiveSelectedSeatIds.length : undefined
+  const totalPrice =
+    typeof showtimePrice === 'number' ? showtimePrice * effectiveSelectedSeatIds.length : undefined
 
   const selectedSeats = useMemo(() => {
     const selected = new Set(effectiveSelectedSeatIds)
@@ -343,7 +356,9 @@ export function ShowtimeReservationPage() {
 
   const expirationTimestamp = getExpiryTimestamp(currentReservation?.createdAt)
   const remainingSeconds =
-    expirationTimestamp === null ? null : Math.max(0, Math.ceil((expirationTimestamp - nowMs) / 1000))
+    expirationTimestamp === null
+      ? null
+      : Math.max(0, Math.ceil((expirationTimestamp - nowMs) / 1000))
 
   const toggleSeatSelection = (seatId: number) => {
     setSelectedSeatIds((current) => {
@@ -400,7 +415,12 @@ export function ShowtimeReservationPage() {
 
   return (
     <Stack spacing={3}>
-      <Button component={RouterLink} to="/movies" variant="text" sx={{ width: 'fit-content', px: 0 }}>
+      <Button
+        component={RouterLink}
+        to="/movies"
+        variant="text"
+        sx={{ width: 'fit-content', px: 0 }}
+      >
         Back to catalog
       </Button>
 
@@ -416,7 +436,9 @@ export function ShowtimeReservationPage() {
       ) : null}
 
       {isShowtimeError ? (
-        <Alert severity="error">{getApiErrorMessage(showtimeQuery.error, 'Could not load this session.')}</Alert>
+        <Alert severity="error">
+          {getApiErrorMessage(showtimeQuery.error, 'Could not load this session.')}
+        </Alert>
       ) : null}
 
       {!isShowtimeLoading && !isShowtimeError && showtimeQuery.data ? (
@@ -460,7 +482,9 @@ export function ShowtimeReservationPage() {
           ) : null}
 
           {seatsQuery.isError ? (
-            <Alert severity="error">{getApiErrorMessage(seatsQuery.error, 'Could not load room seats.')}</Alert>
+            <Alert severity="error">
+              {getApiErrorMessage(seatsQuery.error, 'Could not load room seats.')}
+            </Alert>
           ) : null}
 
           {availableSeatsQuery.isError ? (
@@ -473,7 +497,10 @@ export function ShowtimeReservationPage() {
             <Alert severity="info">No seats are configured for this room.</Alert>
           ) : null}
 
-          {!seatsQuery.isLoading && !availableSeatsQuery.isLoading && !availableSeatsQuery.isError && sortedSeats.length > 0 ? (
+          {!seatsQuery.isLoading &&
+          !availableSeatsQuery.isLoading &&
+          !availableSeatsQuery.isError &&
+          sortedSeats.length > 0 ? (
             <Stack spacing={1.5}>
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                 <Chip size="small" label="Available" color="success" variant="outlined" />
@@ -516,7 +543,13 @@ export function ShowtimeReservationPage() {
                           key={seat.id}
                           size="small"
                           variant={visualState === 'selected' ? 'contained' : 'outlined'}
-                          color={visualState === 'occupied' ? 'error' : visualState === 'selected' ? 'primary' : 'success'}
+                          color={
+                            visualState === 'occupied'
+                              ? 'error'
+                              : visualState === 'selected'
+                                ? 'primary'
+                                : 'success'
+                          }
                           disabled={disabled}
                           aria-label={`Seat ${seatLabel(seat)} is ${visualState}`}
                           aria-pressed={visualState === 'selected'}
@@ -539,7 +572,11 @@ export function ShowtimeReservationPage() {
           </Typography>
 
           <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button variant="contained" onClick={goToSummary} disabled={effectiveSelectedSeatIds.length === 0}>
+            <Button
+              variant="contained"
+              onClick={goToSummary}
+              disabled={effectiveSelectedSeatIds.length === 0}
+            >
               Continue
             </Button>
           </Box>
@@ -572,8 +609,14 @@ export function ShowtimeReservationPage() {
             <Button variant="outlined" onClick={() => setActiveStep(0)}>
               Back
             </Button>
-            <Button variant="contained" onClick={createPendingReservation} disabled={createReservationMutation.isPending}>
-              {createReservationMutation.isPending ? 'Creating reservation...' : 'Create reservation'}
+            <Button
+              variant="contained"
+              onClick={createPendingReservation}
+              disabled={createReservationMutation.isPending}
+            >
+              {createReservationMutation.isPending
+                ? 'Creating reservation...'
+                : 'Create reservation'}
             </Button>
           </Box>
         </Stack>
@@ -601,7 +644,9 @@ export function ShowtimeReservationPage() {
                     <Typography variant="body2" color="text.secondary">
                       Seats: {selectedSeatLabels.join(', ')}
                     </Typography>
-                    <Typography variant="subtitle1">Total: {formatPrice(currentReservation.totalPrice)}</Typography>
+                    <Typography variant="subtitle1">
+                      Total: {formatPrice(currentReservation.totalPrice)}
+                    </Typography>
                   </Stack>
                 </CardContent>
               </Card>
@@ -614,7 +659,10 @@ export function ShowtimeReservationPage() {
 
               {confirmReservationMutation.isError ? (
                 <Alert severity="error">
-                  {getApiErrorMessage(confirmReservationMutation.error, 'Could not confirm reservation.')}
+                  {getApiErrorMessage(
+                    confirmReservationMutation.error,
+                    'Could not confirm reservation.',
+                  )}
                 </Alert>
               ) : null}
 
@@ -627,7 +675,9 @@ export function ShowtimeReservationPage() {
                   variant="contained"
                   onClick={confirmPendingReservation}
                   disabled={
-                    currentReservation.status !== 'PENDING' || remainingSeconds === 0 || confirmReservationMutation.isPending
+                    currentReservation.status !== 'PENDING' ||
+                    remainingSeconds === 0 ||
+                    confirmReservationMutation.isPending
                   }
                 >
                   {confirmReservationMutation.isPending ? 'Confirming...' : 'Confirm reservation'}
@@ -640,5 +690,3 @@ export function ShowtimeReservationPage() {
     </Stack>
   )
 }
-
-

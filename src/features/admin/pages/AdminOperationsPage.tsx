@@ -47,7 +47,9 @@ function formatPrice(value: number | undefined) {
   }).format(value)
 }
 
-function hasReservationId<T extends { id?: number }>(reservation: T): reservation is T & { id: number } {
+function hasReservationId<T extends { id?: number }>(
+  reservation: T,
+): reservation is T & { id: number } {
   return typeof reservation.id === 'number'
 }
 
@@ -66,8 +68,13 @@ export function AdminOperationsPage() {
   })
 
   const updateStatusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: number; status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED' }) =>
-      updateReservationStatus(id, status),
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: number
+      status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED'
+    }) => updateReservationStatus(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'reservations'] }),
   })
 
@@ -90,12 +97,18 @@ export function AdminOperationsPage() {
 
       <Typography color="text.secondary">Manage reservations and inspect user accounts.</Typography>
 
-      {queryError ? <Alert severity="error">{getApiErrorMessage(queryError, 'Could not load operations data.')}</Alert> : null}
+      {queryError ? (
+        <Alert severity="error">
+          {getApiErrorMessage(queryError, 'Could not load operations data.')}
+        </Alert>
+      ) : null}
 
       <Card variant="outlined">
         <CardContent>
           <Stack spacing={2}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
+            <Box
+              sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
+            >
               <Typography variant="h6">Reservations</Typography>
 
               <FormControl sx={{ minWidth: 200 }} size="small">
@@ -104,7 +117,9 @@ export function AdminOperationsPage() {
                   labelId="admin-reservation-status-filter-label"
                   value={statusFilter}
                   label="Status"
-                  onChange={(event) => setStatusFilter(event.target.value as ReservationStatusFilter)}
+                  onChange={(event) =>
+                    setStatusFilter(event.target.value as ReservationStatusFilter)
+                  }
                 >
                   <MenuItem value="ALL">All</MenuItem>
                   <MenuItem value="PENDING">Pending</MenuItem>
@@ -125,7 +140,10 @@ export function AdminOperationsPage() {
 
             {updateStatusMutation.isError ? (
               <Alert severity="error">
-                {getApiErrorMessage(updateStatusMutation.error, 'Could not update reservation status.')}
+                {getApiErrorMessage(
+                  updateStatusMutation.error,
+                  'Could not update reservation status.',
+                )}
               </Alert>
             ) : null}
 
@@ -139,13 +157,23 @@ export function AdminOperationsPage() {
                   <Card key={reservation.id} variant="outlined">
                     <CardContent>
                       <Stack spacing={1.5}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-                          <Typography variant="subtitle1">Reservation #{reservation.id ?? 'N/A'}</Typography>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            gap: 1,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <Typography variant="subtitle1">
+                            Reservation #{reservation.id ?? 'N/A'}
+                          </Typography>
                           <Chip size="small" label={reservation.status ?? 'N/A'} color="primary" />
                         </Box>
 
                         <Typography variant="body2" color="text.secondary">
-                          User ID: {reservation.userId ?? 'N/A'} | Showtime ID: {reservation.showtimeId ?? 'N/A'}
+                          User ID: {reservation.userId ?? 'N/A'} | Showtime ID:{' '}
+                          {reservation.showtimeId ?? 'N/A'}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           Seats: {(reservation.seatIds ?? []).join(', ') || 'N/A'}
@@ -153,18 +181,27 @@ export function AdminOperationsPage() {
                         <Typography variant="body2" color="text.secondary">
                           Created: {formatDateTime(reservation.createdAt)}
                         </Typography>
-                        <Typography variant="subtitle2">Total: {formatPrice(reservation.totalPrice)}</Typography>
+                        <Typography variant="subtitle2">
+                          Total: {formatPrice(reservation.totalPrice)}
+                        </Typography>
 
                         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                           <Button
                             size="small"
                             variant="contained"
-                            disabled={!hasReservationId(reservation) || reservation.status !== 'PENDING' || updateStatusMutation.isPending}
+                            disabled={
+                              !hasReservationId(reservation) ||
+                              reservation.status !== 'PENDING' ||
+                              updateStatusMutation.isPending
+                            }
                             onClick={() => {
                               if (!hasReservationId(reservation)) {
                                 return
                               }
-                              updateStatusMutation.mutate({ id: reservation.id, status: 'CONFIRMED' })
+                              updateStatusMutation.mutate({
+                                id: reservation.id,
+                                status: 'CONFIRMED',
+                              })
                             }}
                           >
                             Confirm
@@ -174,14 +211,18 @@ export function AdminOperationsPage() {
                             variant="outlined"
                             color="error"
                             disabled={
-                              (reservation.status !== 'PENDING' && reservation.status !== 'CONFIRMED') ||
+                              (reservation.status !== 'PENDING' &&
+                                reservation.status !== 'CONFIRMED') ||
                               updateStatusMutation.isPending
                             }
                             onClick={() => {
                               if (!hasReservationId(reservation)) {
                                 return
                               }
-                              updateStatusMutation.mutate({ id: reservation.id, status: 'CANCELLED' })
+                              updateStatusMutation.mutate({
+                                id: reservation.id,
+                                status: 'CANCELLED',
+                              })
                             }}
                           >
                             Cancel
@@ -219,7 +260,14 @@ export function AdminOperationsPage() {
                 {(usersQuery.data ?? []).map((user) => (
                   <Card key={user.id} variant="outlined">
                     <CardContent>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 1,
+                        }}
+                      >
                         <Box>
                           <Typography variant="subtitle1">{user.name ?? 'Unnamed user'}</Typography>
                           <Typography variant="body2" color="text.secondary">
@@ -239,7 +287,3 @@ export function AdminOperationsPage() {
     </Stack>
   )
 }
-
-
-
-

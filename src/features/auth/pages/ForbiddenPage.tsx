@@ -13,4 +13,3 @@ export function ForbiddenPage() {
     </Stack>
   )
 }
-

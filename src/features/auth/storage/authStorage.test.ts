@@ -50,7 +50,10 @@ describe('authStorage', () => {
   })
 
   it('returns null for invalid payload in storage', () => {
-    localStorage.setItem('cbs.auth.session', JSON.stringify({ email: 'missing-fields@example.com' }))
+    localStorage.setItem(
+      'cbs.auth.session',
+      JSON.stringify({ email: 'missing-fields@example.com' }),
+    )
     expect(loadAuthSession()).toBeNull()
   })
 
@@ -60,5 +63,3 @@ describe('authStorage', () => {
     expect(loadAuthSession()).toBeNull()
   })
 })
-
-

@@ -6,4 +6,3 @@ export type ReservationResponse = components['schemas']['ReservationResponseDTO'
 export type ReservationCreateRequest = components['schemas']['ReservationCreationRequestDTO']
 
 export type SeatVisualState = 'available' | 'selected' | 'occupied'
-

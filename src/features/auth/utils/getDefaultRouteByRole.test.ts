@@ -10,4 +10,3 @@ describe('getDefaultRouteByRole', () => {
     expect(getDefaultRouteByRole('CUSTOMER')).toBe('/movies')
   })
 })
-

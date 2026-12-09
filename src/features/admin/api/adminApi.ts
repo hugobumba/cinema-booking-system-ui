@@ -98,8 +98,13 @@ export async function listReservations() {
   return response.data
 }
 
-export async function updateReservationStatus(id: number, status: ReservationStatusUpdateRequest['status']) {
-  const response = await httpClient.patch<ReservationResponse>(`/api/reservations/${id}/status`, { status })
+export async function updateReservationStatus(
+  id: number,
+  status: ReservationStatusUpdateRequest['status'],
+) {
+  const response = await httpClient.patch<ReservationResponse>(`/api/reservations/${id}/status`, {
+    status,
+  })
   return response.data
 }
 
@@ -107,4 +112,3 @@ export async function listUsers() {
   const response = await httpClient.get<UserResponse[]>('/api/users')
   return response.data
 }
-

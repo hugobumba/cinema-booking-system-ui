@@ -54,13 +54,13 @@ export function HomePage() {
   }, [moviesQuery.data])
   useMemo(() => {
     return new Map((moviesQuery.data ?? []).map((movie) => [movie.id, movie]))
-  }, [moviesQuery.data]);
+  }, [moviesQuery.data])
   useMemo(() => {
     return new Map((roomsQuery.data ?? []).map((room) => [room.id, room]))
-  }, [roomsQuery.data]);
+  }, [roomsQuery.data])
   useMemo(() => {
     return new Map((cinemasQuery.data ?? []).map((cinema) => [cinema.id, cinema]))
-  }, [cinemasQuery.data]);
+  }, [cinemasQuery.data])
   const upcomingShowtimes = useMemo(() => {
     return [...(showtimesQuery.data ?? [])]
       .filter((showtime) => {
@@ -92,7 +92,7 @@ export function HomePage() {
         start.getDate() === now.getDate()
       )
     }).length
-  }, [nowMs, upcomingShowtimes]);
+  }, [nowMs, upcomingShowtimes])
   return (
     <Stack spacing={4.5}>
       <Card
@@ -108,13 +108,17 @@ export function HomePage() {
       >
         <CardContent sx={{ p: { xs: 3, md: 4 }, height: '100%' }}>
           <Stack spacing={2.25} sx={{ maxWidth: 720 }}>
-            <Chip icon={<TheaterComedyOutlinedIcon />} label="Now in cinemas" sx={{ width: 'fit-content' }} />
+            <Chip
+              icon={<TheaterComedyOutlinedIcon />}
+              label="Now in cinemas"
+              sx={{ width: 'fit-content' }}
+            />
             <Typography variant="h3" component="h1" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
               Your next movie night starts here
             </Typography>
             <Typography sx={{ color: 'rgba(255,255,255,0.84)', maxWidth: 640 }}>
-              Discover what is playing, find the best session, and reserve your seats in seconds. Reservation checkout
-              requires sign-in.
+              Discover what is playing, find the best session, and reserve your seats in seconds.
+              Reservation checkout requires sign-in.
             </Typography>
             <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap', pt: 0.5 }}>
               <Button component={RouterLink} to="/movies" variant="contained" size="large">
@@ -131,7 +135,15 @@ export function HomePage() {
       </Card>
 
       <Stack spacing={2}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 1,
+            flexWrap: 'wrap',
+          }}
+        >
           <Typography variant="h5" component="h2" sx={{ fontWeight: 600 }}>
             Featured movies
           </Typography>
@@ -141,7 +153,13 @@ export function HomePage() {
         </Box>
 
         {moviesQuery.isLoading ? (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+              gap: 1.5,
+            }}
+          >
             {Array.from({ length: 3 }).map((_, index) => (
               <Skeleton key={index} variant="rounded" height={280} />
             ))}
@@ -149,7 +167,9 @@ export function HomePage() {
         ) : null}
 
         {moviesQuery.isError ? (
-          <Alert severity="error">{getApiErrorMessage(moviesQuery.error, 'Could not load featured movies.')}</Alert>
+          <Alert severity="error">
+            {getApiErrorMessage(moviesQuery.error, 'Could not load featured movies.')}
+          </Alert>
         ) : null}
 
         {!moviesQuery.isLoading && !moviesQuery.isError && featuredMovies.length === 0 ? (
@@ -157,14 +177,29 @@ export function HomePage() {
         ) : null}
 
         {!moviesQuery.isLoading && !moviesQuery.isError && featuredMovies.length > 0 ? (
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+              gap: 1.5,
+            }}
+          >
             {featuredMovies.map((movie) => {
               const hasMovieId = typeof movie.id === 'number'
 
               return (
-                <Card key={movie.id ?? movie.title} variant="outlined" sx={{ display: 'flex', flexDirection: 'column' }}>
+                <Card
+                  key={movie.id ?? movie.title}
+                  variant="outlined"
+                  sx={{ display: 'flex', flexDirection: 'column' }}
+                >
                   {movie.posterUrl ? (
-                    <CardMedia component="img" image={movie.posterUrl} alt={movie.title ?? 'Movie poster'} sx={{ height: 190 }} />
+                    <CardMedia
+                      component="img"
+                      image={movie.posterUrl}
+                      alt={movie.title ?? 'Movie poster'}
+                      sx={{ height: 190 }}
+                    />
                   ) : (
                     <Box
                       sx={{
@@ -181,7 +216,9 @@ export function HomePage() {
                     </Box>
                   )}
 
-                  <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, flex: 1 }}>
+                  <CardContent
+                    sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, flex: 1 }}
+                  >
                     <Typography variant="h6">{movie.title ?? 'Untitled movie'}</Typography>
                     <Typography
                       variant="body2"
@@ -197,8 +234,16 @@ export function HomePage() {
                       {movie.description ?? 'No description available for this movie.'}
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
-                      <Chip size="small" label={movie.genre ?? 'Unknown genre'} variant="outlined" />
-                      <Chip size="small" label={`${movie.durationInMinutes ?? '?'} min`} variant="outlined" />
+                      <Chip
+                        size="small"
+                        label={movie.genre ?? 'Unknown genre'}
+                        variant="outlined"
+                      />
+                      <Chip
+                        size="small"
+                        label={`${movie.durationInMinutes ?? '?'} min`}
+                        variant="outlined"
+                      />
                     </Box>
                     <Box sx={{ mt: 'auto', pt: 0.5 }}>
                       <Button
@@ -224,11 +269,24 @@ export function HomePage() {
           Cinema experience, streamlined
         </Typography>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+            gap: 1.5,
+          }}
+        >
           <Card variant="outlined" sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
             <CardContent>
               <Stack spacing={1.2}>
-                <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 34, height: 34 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                    width: 34,
+                    height: 34,
+                  }}
+                >
                   <LocalMoviesOutlinedIcon fontSize="small" />
                 </Avatar>
                 <Typography variant="subtitle1">Smart discovery</Typography>
@@ -242,7 +300,14 @@ export function HomePage() {
           <Card variant="outlined" sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
             <CardContent>
               <Stack spacing={1.2}>
-                <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 34, height: 34 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                    width: 34,
+                    height: 34,
+                  }}
+                >
                   <EventSeatOutlinedIcon fontSize="small" />
                 </Avatar>
                 <Typography variant="subtitle1">Fast reservation flow</Typography>
@@ -256,7 +321,14 @@ export function HomePage() {
           <Card variant="outlined" sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
             <CardContent>
               <Stack spacing={1.2}>
-                <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 34, height: 34 }}>
+                <Avatar
+                  sx={{
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                    width: 34,
+                    height: 34,
+                  }}
+                >
                   <ConfirmationNumberOutlinedIcon fontSize="small" />
                 </Avatar>
                 <Typography variant="subtitle1">Always in control</Typography>

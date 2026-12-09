@@ -66,8 +66,7 @@ httpClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const status = error.response?.status
-    const tokenUsed =
-      (error.config as RequestConfigWithTokenMeta | undefined)?._tokenUsed ?? null
+    const tokenUsed = (error.config as RequestConfigWithTokenMeta | undefined)?._tokenUsed ?? null
     const currentToken = resolveAccessToken()
 
     if (shouldHandleUnauthorized(status, error.config?.url, tokenUsed, currentToken)) {
@@ -85,4 +84,3 @@ export function configureHttpClientAuth(config: {
   resolveAccessToken = config.resolveToken
   handleUnauthorized = config.onUnauthorized
 }
-

@@ -66,7 +66,9 @@ export function MoviesCatalogPage() {
           <Typography variant="h4" component="h1">
             Movies
           </Typography>
-          <Typography color="text.secondary">Browse available movies and open one to view sessions.</Typography>
+          <Typography color="text.secondary">
+            Browse available movies and open one to view sessions.
+          </Typography>
         </Box>
 
         <FormControl sx={{ minWidth: 220 }} size="small">
@@ -105,7 +107,9 @@ export function MoviesCatalogPage() {
       ) : null}
 
       {moviesQuery.isError ? (
-        <Alert severity="error">{getApiErrorMessage(moviesQuery.error, 'Could not load movies right now.')}</Alert>
+        <Alert severity="error">
+          {getApiErrorMessage(moviesQuery.error, 'Could not load movies right now.')}
+        </Alert>
       ) : null}
 
       {!moviesQuery.isLoading && !moviesQuery.isError && filteredMovies.length === 0 ? (
@@ -178,7 +182,11 @@ export function MoviesCatalogPage() {
 
                       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                         <Chip size="small" label={formatGenreLabel(movie.genre)} />
-                        <Chip size="small" label={`${movie.durationInMinutes ?? '?'} min`} variant="outlined" />
+                        <Chip
+                          size="small"
+                          label={`${movie.durationInMinutes ?? '?'} min`}
+                          variant="outlined"
+                        />
                       </Box>
                     </Stack>
                   </CardContent>
@@ -191,5 +199,3 @@ export function MoviesCatalogPage() {
     </Stack>
   )
 }
-
-

@@ -28,7 +28,9 @@ export async function listShowtimes() {
   return response.data
 }
 
-export async function createReservation(payload: ReservationCreateRequest): Promise<ReservationResponse> {
+export async function createReservation(
+  payload: ReservationCreateRequest,
+): Promise<ReservationResponse> {
   const response = await httpClient.post<ReservationResponse>('/api/reservations', payload)
   return response.data
 }
@@ -46,12 +48,15 @@ export async function getReservationById(reservationId: number): Promise<Reserva
 }
 
 export async function confirmReservation(reservationId: number): Promise<ReservationResponse> {
-  const response = await httpClient.patch<ReservationResponse>(`/api/reservations/${reservationId}/confirm`)
+  const response = await httpClient.patch<ReservationResponse>(
+    `/api/reservations/${reservationId}/confirm`,
+  )
   return response.data
 }
 
 export async function cancelReservation(reservationId: number): Promise<ReservationResponse> {
-  const response = await httpClient.patch<ReservationResponse>(`/api/reservations/${reservationId}/cancel`)
+  const response = await httpClient.patch<ReservationResponse>(
+    `/api/reservations/${reservationId}/cancel`,
+  )
   return response.data
 }
-

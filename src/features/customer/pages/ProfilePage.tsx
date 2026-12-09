@@ -14,7 +14,9 @@ export function ProfilePage() {
         Profile
       </Typography>
 
-      <Typography color="text.secondary">Basic account information from your current authenticated session.</Typography>
+      <Typography color="text.secondary">
+        Basic account information from your current authenticated session.
+      </Typography>
 
       <Card variant="outlined">
         <CardContent>
@@ -36,4 +38,3 @@ export function ProfilePage() {
     </Stack>
   )
 }
-

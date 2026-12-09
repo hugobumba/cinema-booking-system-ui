@@ -96,4 +96,3 @@ Useful scripts:
 - Client-side logout does not revoke tokens server-side.
 - Showtime dates are rendered in the browser local timezone.
 - The admin statistics page is marked as "coming soon".
-

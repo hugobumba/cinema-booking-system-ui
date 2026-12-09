@@ -34,4 +34,3 @@ describe('shouldHandleUnauthorized', () => {
     expect(shouldHandleUnauthorized(401, '/api/movies', 'token-old', 'token-new')).toBe(false)
   })
 })
-

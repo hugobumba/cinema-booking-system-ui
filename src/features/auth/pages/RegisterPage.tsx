@@ -80,7 +80,11 @@ export function RegisterPage() {
 
           <Typography variant="body2" color="text.secondary">
             Already registered?{' '}
-            <Link component={RouterLink} to="/login" sx={{ color: 'primary.main', fontWeight: 600 }}>
+            <Link
+              component={RouterLink}
+              to="/login"
+              sx={{ color: 'primary.main', fontWeight: 600 }}
+            >
               Sign in
             </Link>
           </Typography>
@@ -89,5 +93,3 @@ export function RegisterPage() {
     </Box>
   )
 }
-
-

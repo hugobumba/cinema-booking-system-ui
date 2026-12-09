@@ -82,7 +82,11 @@ export function LoginPage() {
 
           <Typography variant="body2" color="text.secondary">
             No account yet?{' '}
-            <Link component={RouterLink} to="/register" sx={{ color: 'primary.main', fontWeight: 600 }}>
+            <Link
+              component={RouterLink}
+              to="/register"
+              sx={{ color: 'primary.main', fontWeight: 600 }}
+            >
               Create one
             </Link>
           </Typography>
@@ -91,5 +95,3 @@ export function LoginPage() {
     </Box>
   )
 }
-
-

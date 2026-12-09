@@ -11,7 +11,13 @@ export function loadAuthSession(): AuthSession | null {
 
   try {
     const parsed = JSON.parse(rawSession) as AuthSession
-    if (!parsed.accessToken || !parsed.role || !parsed.email || !parsed.tokenType || !parsed.userId) {
+    if (
+      !parsed.accessToken ||
+      !parsed.role ||
+      !parsed.email ||
+      !parsed.tokenType ||
+      !parsed.userId
+    ) {
       return null
     }
     return parsed
@@ -27,4 +33,3 @@ export function saveAuthSession(session: AuthSession) {
 export function clearAuthSession() {
   localStorage.removeItem(AUTH_SESSION_STORAGE_KEY)
 }
-

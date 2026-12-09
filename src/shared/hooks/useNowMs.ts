@@ -17,4 +17,3 @@ export function useNowMs(refreshIntervalMs: number) {
 
   return nowMs
 }
-

@@ -10,4 +10,3 @@ export type AuthContextValue = {
 }
 
 export const authContext = createContext<AuthContextValue | null>(null)
-

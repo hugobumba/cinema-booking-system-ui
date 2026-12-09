@@ -41,4 +41,3 @@ jobs:
           args: scan path .
         env:
           GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
-

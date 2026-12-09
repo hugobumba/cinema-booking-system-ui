@@ -8,7 +8,13 @@ import { authContext, type AuthContextValue } from './authContextValue'
 import { shouldLogoutAfterUnauthorized } from './shouldLogoutAfterUnauthorized'
 
 function toAuthSession(response: AuthResponse): AuthSession {
-  if (!response.accessToken || !response.role || !response.tokenType || !response.email || !response.userId) {
+  if (
+    !response.accessToken ||
+    !response.role ||
+    !response.tokenType ||
+    !response.email ||
+    !response.userId
+  ) {
     throw new Error('Invalid authentication response from API')
   }
 
@@ -20,7 +26,6 @@ function toAuthSession(response: AuthResponse): AuthSession {
     userId: response.userId,
   }
 }
-
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient()
@@ -86,6 +91,3 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   return <authContext.Provider value={value}>{children}</authContext.Provider>
 }
-
-
-

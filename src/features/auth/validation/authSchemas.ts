@@ -9,9 +9,12 @@ const emailSchema = z
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, 'Password is required').refine((value) => value.trim().length > 0, {
-    message: 'Password is required',
-  }),
+  password: z
+    .string()
+    .min(1, 'Password is required')
+    .refine((value) => value.trim().length > 0, {
+      message: 'Password is required',
+    }),
 })
 
 export const registerSchema = z.object({
@@ -27,4 +30,3 @@ export const registerSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>
 export type RegisterFormValues = z.infer<typeof registerSchema>
-

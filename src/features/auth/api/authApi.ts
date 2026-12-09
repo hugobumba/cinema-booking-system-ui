@@ -10,5 +10,3 @@ export async function registerRequest(payload: RegisterRequest): Promise<AuthRes
   const response = await httpClient.post<AuthResponse>('/api/auth/register', payload)
   return response.data
 }
-
-

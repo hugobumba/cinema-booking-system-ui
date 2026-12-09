@@ -114,7 +114,12 @@ export function MovieDetailsPage() {
 
   return (
     <Stack spacing={3}>
-      <Button component={RouterLink} to="/movies" variant="text" sx={{ width: 'fit-content', px: 0 }}>
+      <Button
+        component={RouterLink}
+        to="/movies"
+        variant="text"
+        sx={{ width: 'fit-content', px: 0 }}
+      >
         Back to catalog
       </Button>
 
@@ -128,7 +133,9 @@ export function MovieDetailsPage() {
       ) : null}
 
       {movieQuery.isError ? (
-        <Alert severity="error">{getApiErrorMessage(movieQuery.error, 'Could not load movie details.')}</Alert>
+        <Alert severity="error">
+          {getApiErrorMessage(movieQuery.error, 'Could not load movie details.')}
+        </Alert>
       ) : null}
 
       {!movieQuery.isLoading && !movieQuery.isError && movieQuery.data ? (
@@ -143,8 +150,16 @@ export function MovieDetailsPage() {
 
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Chip size="small" label={`Genre: ${movieQuery.data.genre ?? 'Unknown'}`} />
-            <Chip size="small" label={`Duration: ${movieQuery.data.durationInMinutes ?? '?'} min`} variant="outlined" />
-            <Chip size="small" label={`Rating: ${movieQuery.data.ageRating ?? 'N/A'}`} variant="outlined" />
+            <Chip
+              size="small"
+              label={`Duration: ${movieQuery.data.durationInMinutes ?? '?'} min`}
+              variant="outlined"
+            />
+            <Chip
+              size="small"
+              label={`Rating: ${movieQuery.data.ageRating ?? 'N/A'}`}
+              variant="outlined"
+            />
           </Box>
         </Stack>
       ) : null}
@@ -168,7 +183,9 @@ export function MovieDetailsPage() {
         ) : null}
 
         {showtimesQuery.isError ? (
-          <Alert severity="error">{getApiErrorMessage(showtimesQuery.error, 'Could not load sessions for this movie.')}</Alert>
+          <Alert severity="error">
+            {getApiErrorMessage(showtimesQuery.error, 'Could not load sessions for this movie.')}
+          </Alert>
         ) : null}
 
         {!showtimesQuery.isLoading && !showtimesQuery.isError && upcomingShowtimes.length === 0 ? (
@@ -181,7 +198,9 @@ export function MovieDetailsPage() {
               <Card key={showtime.id} variant="outlined">
                 <CardContent>
                   <Stack spacing={1}>
-                    <Typography variant="subtitle1">{formatDateTime(showtime.startTime)}</Typography>
+                    <Typography variant="subtitle1">
+                      {formatDateTime(showtime.startTime)}
+                    </Typography>
                     <Typography variant="body2" color="text.secondary">
                       {getShowtimeVenueLabel(showtime.roomId)}
                     </Typography>
@@ -207,4 +226,3 @@ export function MovieDetailsPage() {
     </Stack>
   )
 }
-

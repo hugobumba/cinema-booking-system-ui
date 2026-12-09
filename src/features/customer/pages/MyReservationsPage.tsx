@@ -18,7 +18,13 @@ import { useMemo, useState } from 'react'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { listMovies } from '../../movies/api/moviesApi'
-import { cancelReservation, confirmReservation, listReservations, listSeatsByRoom, listShowtimes } from '../../reservations/api/reservationsApi'
+import {
+  cancelReservation,
+  confirmReservation,
+  listReservations,
+  listSeatsByRoom,
+  listShowtimes,
+} from '../../reservations/api/reservationsApi'
 import type { ReservationResponse } from '../../reservations/types/reservationTypes'
 
 type ReservationStatusFilter = 'ALL' | 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED'
@@ -64,7 +70,9 @@ function isActionAllowed(reservation: ReservationResponse, action: 'confirm' | '
   return false
 }
 
-function hasReservationId(reservation: ReservationResponse): reservation is ReservationResponse & { id: number } {
+function hasReservationId(
+  reservation: ReservationResponse,
+): reservation is ReservationResponse & { id: number } {
   return typeof reservation.id === 'number'
 }
 
@@ -89,12 +97,14 @@ export function MyReservationsPage() {
 
   const confirmMutation = useMutation({
     mutationFn: confirmReservation,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reservations', 'mine', session?.userId] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['reservations', 'mine', session?.userId] }),
   })
 
   const cancelMutation = useMutation({
     mutationFn: cancelReservation,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reservations', 'mine', session?.userId] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['reservations', 'mine', session?.userId] }),
   })
 
   const filteredReservations = useMemo(() => {
@@ -123,7 +133,9 @@ export function MyReservationsPage() {
   }, [showtimesQuery.data])
 
   const movieTitleById = useMemo(() => {
-    return new Map((moviesQuery.data ?? []).map((movie) => [movie.id, movie.title ?? `Movie #${movie.id}`]))
+    return new Map(
+      (moviesQuery.data ?? []).map((movie) => [movie.id, movie.title ?? `Movie #${movie.id}`]),
+    )
   }, [moviesQuery.data])
 
   const roomIds = useMemo(() => {
@@ -173,7 +185,9 @@ export function MyReservationsPage() {
       </Typography>
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-        <Typography color="text.secondary">Track reservation status, confirm pending reservations, or cancel bookings.</Typography>
+        <Typography color="text.secondary">
+          Track reservation status, confirm pending reservations, or cancel bookings.
+        </Typography>
         <FormControl sx={{ minWidth: 200 }} size="small">
           <InputLabel id="reservation-status-filter-label">Status</InputLabel>
           <Select
@@ -200,40 +214,62 @@ export function MyReservationsPage() {
       ) : null}
 
       {reservationsQuery.isError ? (
-        <Alert severity="error">{getApiErrorMessage(reservationsQuery.error, 'Could not load reservations.')}</Alert>
+        <Alert severity="error">
+          {getApiErrorMessage(reservationsQuery.error, 'Could not load reservations.')}
+        </Alert>
       ) : null}
 
       {mutationError ? (
-        <Alert severity="error">{getApiErrorMessage(mutationError, 'Could not update reservation status.')}</Alert>
+        <Alert severity="error">
+          {getApiErrorMessage(mutationError, 'Could not update reservation status.')}
+        </Alert>
       ) : null}
 
       {seatsByRoomQuery.isError ? (
-        <Alert severity="warning">Could not enrich seat references. Showing seat IDs instead.</Alert>
+        <Alert severity="warning">
+          Could not enrich seat references. Showing seat IDs instead.
+        </Alert>
       ) : null}
 
-      {!reservationsQuery.isLoading && !reservationsQuery.isError && filteredReservations.length === 0 ? (
+      {!reservationsQuery.isLoading &&
+      !reservationsQuery.isError &&
+      filteredReservations.length === 0 ? (
         <Alert severity="info">No reservations found for the selected status.</Alert>
       ) : null}
 
-      {!reservationsQuery.isLoading && !reservationsQuery.isError && filteredReservations.length > 0 ? (
+      {!reservationsQuery.isLoading &&
+      !reservationsQuery.isError &&
+      filteredReservations.length > 0 ? (
         <Stack spacing={1.5}>
           {filteredReservations.map((reservation) => (
             <Card key={reservation.id} variant="outlined">
               <CardContent>
                 <Stack spacing={1.5}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-                    <Typography variant="subtitle1">Reservation #{reservation.id ?? 'N/A'}</Typography>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      gap: 1,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <Typography variant="subtitle1">
+                      Reservation #{reservation.id ?? 'N/A'}
+                    </Typography>
                     <Chip size="small" label={reservation.status ?? 'N/A'} color="primary" />
                   </Box>
 
                   <Typography variant="body2" color="text.secondary">
-                    Session: {(() => {
+                    Session:{' '}
+                    {(() => {
                       const showtime = showtimeById.get(reservation.showtimeId)
                       if (!showtime) {
                         return `#${reservation.showtimeId ?? 'N/A'}`
                       }
 
-                      const movieTitle = movieTitleById.get(showtime.movieId) ?? `Movie #${showtime.movieId ?? 'N/A'}`
+                      const movieTitle =
+                        movieTitleById.get(showtime.movieId) ??
+                        `Movie #${showtime.movieId ?? 'N/A'}`
                       return `${movieTitle} - ${formatDateTime(showtime.startTime)}`
                     })()}
                   </Typography>
@@ -246,19 +282,25 @@ export function MyReservationsPage() {
                   <Typography variant="body2" color="text.secondary">
                     Created: {formatDateTime(reservation.createdAt)}
                   </Typography>
-                  <Typography variant="subtitle2">Total: {formatPrice(reservation.totalPrice)}</Typography>
+                  <Typography variant="subtitle2">
+                    Total: {formatPrice(reservation.totalPrice)}
+                  </Typography>
 
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                     <Button
                       size="small"
                       variant="contained"
-                        disabled={!hasReservationId(reservation) || !isActionAllowed(reservation, 'confirm') || confirmMutation.isPending}
-                        onClick={() => {
-                          if (!hasReservationId(reservation)) {
-                            return
-                          }
-                          confirmMutation.mutate(reservation.id)
-                        }}
+                      disabled={
+                        !hasReservationId(reservation) ||
+                        !isActionAllowed(reservation, 'confirm') ||
+                        confirmMutation.isPending
+                      }
+                      onClick={() => {
+                        if (!hasReservationId(reservation)) {
+                          return
+                        }
+                        confirmMutation.mutate(reservation.id)
+                      }}
                     >
                       Confirm
                     </Button>
@@ -266,13 +308,17 @@ export function MyReservationsPage() {
                       size="small"
                       variant="outlined"
                       color="error"
-                        disabled={!hasReservationId(reservation) || !isActionAllowed(reservation, 'cancel') || cancelMutation.isPending}
-                        onClick={() => {
-                          if (!hasReservationId(reservation)) {
-                            return
-                          }
-                          cancelMutation.mutate(reservation.id)
-                        }}
+                      disabled={
+                        !hasReservationId(reservation) ||
+                        !isActionAllowed(reservation, 'cancel') ||
+                        cancelMutation.isPending
+                      }
+                      onClick={() => {
+                        if (!hasReservationId(reservation)) {
+                          return
+                        }
+                        cancelMutation.mutate(reservation.id)
+                      }}
                     >
                       Cancel
                     </Button>
@@ -286,5 +332,3 @@ export function MyReservationsPage() {
     </Stack>
   )
 }
-
-

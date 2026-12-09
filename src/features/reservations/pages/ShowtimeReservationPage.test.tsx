@@ -192,9 +192,3 @@ describe('ShowtimeReservationPage critical flow', () => {
     expect(confirmButton.getAttribute('disabled')).not.toBeNull()
   })
 })
-
-
-
-
-
-

@@ -23,4 +23,3 @@ describe('shouldLogoutAfterUnauthorized', () => {
     expect(shouldLogoutAfterUnauthorized('token-new', session)).toBe(true)
   })
 })
-

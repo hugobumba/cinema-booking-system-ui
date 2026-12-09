@@ -58,4 +58,3 @@ describe('AppRouter profile route protection', () => {
     expect(screen.getByText(/customer@mail.com/i)).toBeTruthy()
   })
 })
-

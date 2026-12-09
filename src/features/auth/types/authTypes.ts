@@ -12,4 +12,3 @@ export type AuthSession = {
   tokenType: string
   accessToken: string
 }
-

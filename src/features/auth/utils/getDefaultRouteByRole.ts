@@ -7,4 +7,3 @@ export function getDefaultRouteByRole(role: UserRole): string {
 
   return '/'
 }
-

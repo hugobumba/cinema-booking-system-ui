@@ -32,7 +32,9 @@ export function AppLayout({ children }: PropsWithChildren) {
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <AppBar position="static" color="transparent" elevation={0}>
-        <Toolbar sx={{ borderBottom: 1, borderColor: 'divider', justifyContent: 'space-between', gap: 2 }}>
+        <Toolbar
+          sx={{ borderBottom: 1, borderColor: 'divider', justifyContent: 'space-between', gap: 2 }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <LocalMoviesIcon />
             <Typography
@@ -53,7 +55,11 @@ export function AppLayout({ children }: PropsWithChildren) {
                     <Button component={RouterLink} to="/movies" color="inherit">
                       Movies
                     </Button>
-                    <Button color="inherit" endIcon={<KeyboardArrowDownIcon />} onClick={openUserMenu}>
+                    <Button
+                      color="inherit"
+                      endIcon={<KeyboardArrowDownIcon />}
+                      onClick={openUserMenu}
+                    >
                       {userDisplayName}
                     </Button>
                     <Menu
@@ -63,7 +69,11 @@ export function AppLayout({ children }: PropsWithChildren) {
                       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                       transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                     >
-                      <MenuItem component={RouterLink} to="/customer/reservations" onClick={closeUserMenu}>
+                      <MenuItem
+                        component={RouterLink}
+                        to="/customer/reservations"
+                        onClick={closeUserMenu}
+                      >
                         My reservations
                       </MenuItem>
                       <MenuItem component={RouterLink} to="/profile" onClick={closeUserMenu}>
@@ -79,7 +89,11 @@ export function AppLayout({ children }: PropsWithChildren) {
                     <Button component={RouterLink} to="/movies" color="inherit">
                       Movies
                     </Button>
-                    <Button color="inherit" endIcon={<KeyboardArrowDownIcon />} onClick={openUserMenu}>
+                    <Button
+                      color="inherit"
+                      endIcon={<KeyboardArrowDownIcon />}
+                      onClick={openUserMenu}
+                    >
                       {userDisplayName}
                     </Button>
                     <Menu
@@ -95,7 +109,11 @@ export function AppLayout({ children }: PropsWithChildren) {
                       <MenuItem component={RouterLink} to="/admin/manage" onClick={closeUserMenu}>
                         Dashboard
                       </MenuItem>
-                      <MenuItem component={RouterLink} to="/admin/operations" onClick={closeUserMenu}>
+                      <MenuItem
+                        component={RouterLink}
+                        to="/admin/operations"
+                        onClick={closeUserMenu}
+                      >
                         Reservations & users
                       </MenuItem>
                       <MenuItem onClick={handleLogout}>Logout</MenuItem>

@@ -36,4 +36,3 @@ Stats page remains available by route but is marked as coming soon and hidden fr
 - Reservation confirmation step shows countdown for pending reservations.
 - Polling keeps reservation status aligned with backend.
 - Session refresh keeps upcoming session filtering updated at runtime.
-

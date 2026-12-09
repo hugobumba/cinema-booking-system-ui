@@ -18,4 +18,3 @@ export const MOVIE_GENRES: MovieGenre[] = [
   'SCIENCE_FICTION',
   'BIOGRAPHY',
 ]
-

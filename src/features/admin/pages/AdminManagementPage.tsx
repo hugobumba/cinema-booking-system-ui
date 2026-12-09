@@ -66,7 +66,12 @@ export function AdminManagementPage() {
     durationInMinutes: '120',
     ageRating: 'ALL',
   })
-  const [showtimeForm, setShowtimeForm] = useState({ roomId: '', movieId: '', startTime: '', price: '10' })
+  const [showtimeForm, setShowtimeForm] = useState({
+    roomId: '',
+    movieId: '',
+    startTime: '',
+    price: '10',
+  })
 
   const refreshManagementQueries = () => {
     queryClient.invalidateQueries({ queryKey: ['admin', 'cinemas'] })
@@ -175,7 +180,11 @@ export function AdminManagementPage() {
   })
 
   const queryError =
-    cinemasQuery.error ?? roomsQuery.error ?? seatsQuery.error ?? moviesQuery.error ?? showtimesQuery.error
+    cinemasQuery.error ??
+    roomsQuery.error ??
+    seatsQuery.error ??
+    moviesQuery.error ??
+    showtimesQuery.error
 
   return (
     <Stack spacing={3}>
@@ -187,7 +196,11 @@ export function AdminManagementPage() {
         Manage cinemas, rooms, seats, movies, and sessions from one place.
       </Typography>
 
-      {queryError ? <Alert severity="error">{getApiErrorMessage(queryError, 'Could not load management data.')}</Alert> : null}
+      {queryError ? (
+        <Alert severity="error">
+          {getApiErrorMessage(queryError, 'Could not load management data.')}
+        </Alert>
+      ) : null}
       {formError ? <Alert severity="error">{formError}</Alert> : null}
       {deleteError ? <Alert severity="error">{deleteError}</Alert> : null}
 
@@ -201,18 +214,24 @@ export function AdminManagementPage() {
                 label="Name"
                 size="small"
                 value={cinemaForm.name}
-                onChange={(event) => setCinemaForm((current) => ({ ...current, name: event.target.value }))}
+                onChange={(event) =>
+                  setCinemaForm((current) => ({ ...current, name: event.target.value }))
+                }
               />
               <TextField
                 label="Location"
                 size="small"
                 value={cinemaForm.location}
-                onChange={(event) => setCinemaForm((current) => ({ ...current, location: event.target.value }))}
+                onChange={(event) =>
+                  setCinemaForm((current) => ({ ...current, location: event.target.value }))
+                }
               />
               <Button
                 variant="contained"
                 onClick={() => createCinemaMutation.mutate(cinemaForm)}
-                disabled={!cinemaForm.name || !cinemaForm.location || createCinemaMutation.isPending}
+                disabled={
+                  !cinemaForm.name || !cinemaForm.location || createCinemaMutation.isPending
+                }
               >
                 Add cinema
               </Button>
@@ -222,9 +241,16 @@ export function AdminManagementPage() {
               {(cinemasQuery.data ?? []).map((cinema) => (
                 <Box
                   key={cinema.id}
-                  sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
                 >
-                  <Typography>{cinema.name} - {cinema.location}</Typography>
+                  <Typography>
+                    {cinema.name} - {cinema.location}
+                  </Typography>
                   <Button
                     size="small"
                     color="error"
@@ -256,7 +282,9 @@ export function AdminManagementPage() {
                 label="Number"
                 size="small"
                 value={roomForm.number}
-                onChange={(event) => setRoomForm((current) => ({ ...current, number: event.target.value }))}
+                onChange={(event) =>
+                  setRoomForm((current) => ({ ...current, number: event.target.value }))
+                }
               />
               <FormControl size="small" sx={{ minWidth: 200 }}>
                 <InputLabel id="room-cinema-id-label">Cinema</InputLabel>
@@ -264,7 +292,9 @@ export function AdminManagementPage() {
                   labelId="room-cinema-id-label"
                   value={roomForm.cinemaId}
                   label="Cinema"
-                  onChange={(event) => setRoomForm((current) => ({ ...current, cinemaId: event.target.value }))}
+                  onChange={(event) =>
+                    setRoomForm((current) => ({ ...current, cinemaId: event.target.value }))
+                  }
                 >
                   {(cinemasQuery.data ?? []).map((cinema) => (
                     <MenuItem key={cinema.id} value={String(cinema.id)}>
@@ -275,7 +305,12 @@ export function AdminManagementPage() {
               </FormControl>
               <Button
                 variant="contained"
-                onClick={() => createRoomMutation.mutate({ number: roomForm.number, cinemaId: Number(roomForm.cinemaId) })}
+                onClick={() =>
+                  createRoomMutation.mutate({
+                    number: roomForm.number,
+                    cinemaId: Number(roomForm.cinemaId),
+                  })
+                }
                 disabled={!roomForm.number || !roomForm.cinemaId || createRoomMutation.isPending}
               >
                 Add room
@@ -286,9 +321,16 @@ export function AdminManagementPage() {
               {(roomsQuery.data ?? []).map((room) => (
                 <Box
                   key={room.id}
-                  sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
                 >
-                  <Typography>Room {room.number} - Cinema {room.cinemaId}</Typography>
+                  <Typography>
+                    Room {room.number} - Cinema {room.cinemaId}
+                  </Typography>
                   <Button
                     size="small"
                     color="error"
@@ -322,7 +364,9 @@ export function AdminManagementPage() {
                   labelId="seat-room-id-label"
                   value={seatForm.roomId}
                   label="Room"
-                  onChange={(event) => setSeatForm((current) => ({ ...current, roomId: event.target.value }))}
+                  onChange={(event) =>
+                    setSeatForm((current) => ({ ...current, roomId: event.target.value }))
+                  }
                 >
                   {(roomsQuery.data ?? []).map((room) => (
                     <MenuItem key={room.id} value={String(room.id)}>
@@ -337,7 +381,9 @@ export function AdminManagementPage() {
                   labelId="seat-row-label"
                   value={seatForm.seatRow}
                   label="Row"
-                  onChange={(event) => setSeatForm((current) => ({ ...current, seatRow: event.target.value }))}
+                  onChange={(event) =>
+                    setSeatForm((current) => ({ ...current, seatRow: event.target.value }))
+                  }
                 >
                   {SEAT_ROWS.map((row) => (
                     <MenuItem key={row} value={row}>
@@ -350,7 +396,9 @@ export function AdminManagementPage() {
                 label="Seat number"
                 size="small"
                 value={seatForm.seatNumber}
-                onChange={(event) => setSeatForm((current) => ({ ...current, seatNumber: event.target.value }))}
+                onChange={(event) =>
+                  setSeatForm((current) => ({ ...current, seatNumber: event.target.value }))
+                }
               />
               <Button
                 variant="contained"
@@ -371,10 +419,16 @@ export function AdminManagementPage() {
               {(seatsQuery.data ?? []).map((seat) => (
                 <Box
                   key={seat.id}
-                  sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
                 >
                   <Typography>
-                    Seat {seat.seatRow}{seat.seatNumber} - Room {seat.roomId}
+                    Seat {seat.seatRow}
+                    {seat.seatNumber} - Room {seat.roomId}
                   </Typography>
                   <Button
                     size="small"
@@ -407,19 +461,25 @@ export function AdminManagementPage() {
                 label="Title"
                 size="small"
                 value={movieForm.title}
-                onChange={(event) => setMovieForm((current) => ({ ...current, title: event.target.value }))}
+                onChange={(event) =>
+                  setMovieForm((current) => ({ ...current, title: event.target.value }))
+                }
               />
               <TextField
                 label="Description"
                 size="small"
                 value={movieForm.description}
-                onChange={(event) => setMovieForm((current) => ({ ...current, description: event.target.value }))}
+                onChange={(event) =>
+                  setMovieForm((current) => ({ ...current, description: event.target.value }))
+                }
               />
               <TextField
                 label="Poster URL"
                 size="small"
                 value={movieForm.posterUrl}
-                onChange={(event) => setMovieForm((current) => ({ ...current, posterUrl: event.target.value }))}
+                onChange={(event) =>
+                  setMovieForm((current) => ({ ...current, posterUrl: event.target.value }))
+                }
               />
               <FormControl size="small" sx={{ minWidth: 170 }}>
                 <InputLabel id="movie-genre-label">Genre</InputLabel>
@@ -427,7 +487,9 @@ export function AdminManagementPage() {
                   labelId="movie-genre-label"
                   value={movieForm.genre}
                   label="Genre"
-                  onChange={(event) => setMovieForm((current) => ({ ...current, genre: event.target.value }))}
+                  onChange={(event) =>
+                    setMovieForm((current) => ({ ...current, genre: event.target.value }))
+                  }
                 >
                   {MOVIE_GENRES.map((genre) => (
                     <MenuItem key={genre} value={genre}>
@@ -441,7 +503,9 @@ export function AdminManagementPage() {
                 size="small"
                 type="number"
                 value={movieForm.durationInMinutes}
-                onChange={(event) => setMovieForm((current) => ({ ...current, durationInMinutes: event.target.value }))}
+                onChange={(event) =>
+                  setMovieForm((current) => ({ ...current, durationInMinutes: event.target.value }))
+                }
               />
               <FormControl size="small" sx={{ minWidth: 170 }}>
                 <InputLabel id="movie-age-rating-label">Age rating</InputLabel>
@@ -449,7 +513,9 @@ export function AdminManagementPage() {
                   labelId="movie-age-rating-label"
                   value={movieForm.ageRating}
                   label="Age rating"
-                  onChange={(event) => setMovieForm((current) => ({ ...current, ageRating: event.target.value }))}
+                  onChange={(event) =>
+                    setMovieForm((current) => ({ ...current, ageRating: event.target.value }))
+                  }
                 >
                   {AGE_RATINGS.map((rating) => (
                     <MenuItem key={rating} value={rating}>
@@ -470,7 +536,9 @@ export function AdminManagementPage() {
                     ageRating: movieForm.ageRating as (typeof AGE_RATINGS)[number],
                   })
                 }
-                disabled={!movieForm.title || !movieForm.description || createMovieMutation.isPending}
+                disabled={
+                  !movieForm.title || !movieForm.description || createMovieMutation.isPending
+                }
               >
                 Add movie
               </Button>
@@ -480,9 +548,16 @@ export function AdminManagementPage() {
               {(moviesQuery.data ?? []).map((movie) => (
                 <Box
                   key={movie.id}
-                  sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
                 >
-                  <Typography>{movie.id} - {movie.title} ({movie.genre})</Typography>
+                  <Typography>
+                    {movie.id} - {movie.title} ({movie.genre})
+                  </Typography>
                   <Button
                     size="small"
                     color="error"
@@ -516,7 +591,9 @@ export function AdminManagementPage() {
                   labelId="showtime-room-id-label"
                   value={showtimeForm.roomId}
                   label="Room"
-                  onChange={(event) => setShowtimeForm((current) => ({ ...current, roomId: event.target.value }))}
+                  onChange={(event) =>
+                    setShowtimeForm((current) => ({ ...current, roomId: event.target.value }))
+                  }
                 >
                   {(roomsQuery.data ?? []).map((room) => (
                     <MenuItem key={room.id} value={String(room.id)}>
@@ -531,7 +608,9 @@ export function AdminManagementPage() {
                   labelId="showtime-movie-id-label"
                   value={showtimeForm.movieId}
                   label="Movie"
-                  onChange={(event) => setShowtimeForm((current) => ({ ...current, movieId: event.target.value }))}
+                  onChange={(event) =>
+                    setShowtimeForm((current) => ({ ...current, movieId: event.target.value }))
+                  }
                 >
                   {(moviesQuery.data ?? []).map((movie) => (
                     <MenuItem key={movie.id} value={String(movie.id)}>
@@ -545,7 +624,9 @@ export function AdminManagementPage() {
                 size="small"
                 type="datetime-local"
                 value={showtimeForm.startTime}
-                onChange={(event) => setShowtimeForm((current) => ({ ...current, startTime: event.target.value }))}
+                onChange={(event) =>
+                  setShowtimeForm((current) => ({ ...current, startTime: event.target.value }))
+                }
                 slotProps={{ inputLabel: { shrink: true } }}
               />
               <TextField
@@ -553,7 +634,9 @@ export function AdminManagementPage() {
                 size="small"
                 type="number"
                 value={showtimeForm.price}
-                onChange={(event) => setShowtimeForm((current) => ({ ...current, price: event.target.value }))}
+                onChange={(event) =>
+                  setShowtimeForm((current) => ({ ...current, price: event.target.value }))
+                }
               />
               <Button
                 variant="contained"
@@ -565,7 +648,12 @@ export function AdminManagementPage() {
                     price: Number(showtimeForm.price),
                   })
                 }
-                disabled={!showtimeForm.roomId || !showtimeForm.movieId || !showtimeForm.startTime || createShowtimeMutation.isPending}
+                disabled={
+                  !showtimeForm.roomId ||
+                  !showtimeForm.movieId ||
+                  !showtimeForm.startTime ||
+                  createShowtimeMutation.isPending
+                }
               >
                 Add showtime
               </Button>
@@ -575,7 +663,12 @@ export function AdminManagementPage() {
               {(showtimesQuery.data ?? []).map((showtime) => (
                 <Box
                   key={showtime.id}
-                  sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
                 >
                   <Typography>
                     Showtime {showtime.id} | Room {showtime.roomId} | Movie {showtime.movieId}
