@@ -40,4 +40,5 @@ src/
 - This approach is vulnerable to token theft in case of XSS.
 - UI logout clears local state, cache, and storage, but it does not revoke JWT server-side.
 - API token expiration is enforced on protected endpoints; expired sessions are cleared after a `401` response.
+- Showtime timestamps are rendered in the browser local timezone because API payloads currently use zone-less date-times.
 
