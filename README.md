@@ -75,6 +75,13 @@ Useful scripts:
 - Expected local API: `http://localhost:8090`
 - OpenAPI is consumed to generate TypeScript types in the frontend
 
+## Hosting configuration (demo-ready)
+
+- Set `VITE_API_URL` at build time to the public API URL.
+- Keep `VITE_RESERVATION_EXPIRATION_MINUTES` aligned with backend expiration settings.
+- Configure SPA route fallback to `index.html` for direct access/refresh on nested routes.
+  - This repo includes `public/_redirects` with `/* /index.html 200` for hosts that support this format.
+
 ## Additional documentation
 
 - Architecture: `docs/architecture.md`
