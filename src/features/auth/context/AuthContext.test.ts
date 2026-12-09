@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { shouldLogoutAfterUnauthorized } from './AuthContext'
+import { shouldLogoutAfterUnauthorized } from './shouldLogoutAfterUnauthorized'
 import type { AuthSession } from '../types/authTypes'
 
 describe('shouldLogoutAfterUnauthorized', () => {

@@ -198,6 +198,8 @@ export function ShowtimeReservationPage() {
 
   const currentReservation = reservationStatusQuery.data ?? reservation
 
+  // Restores persisted draft whenever showtime or authenticated user changes.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!hasValidShowtimeId) {
       return
@@ -210,6 +212,7 @@ export function ShowtimeReservationPage() {
     setReservation(null)
     setReservationError(null)
   }, [currentUserId, hasValidShowtimeId, parsedShowtimeId])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (!hasValidShowtimeId) {

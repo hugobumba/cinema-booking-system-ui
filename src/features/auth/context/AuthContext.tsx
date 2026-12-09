@@ -5,6 +5,7 @@ import { clearAuthSession, loadAuthSession, saveAuthSession } from '../storage/a
 import type { AuthResponse, AuthSession, LoginRequest, RegisterRequest } from '../types/authTypes'
 import { configureHttpClientAuth } from '../../../shared/api/httpClient'
 import { authContext, type AuthContextValue } from './authContextValue'
+import { shouldLogoutAfterUnauthorized } from './shouldLogoutAfterUnauthorized'
 
 function toAuthSession(response: AuthResponse): AuthSession {
   if (!response.accessToken || !response.role || !response.tokenType || !response.email || !response.userId) {
@@ -20,13 +21,6 @@ function toAuthSession(response: AuthResponse): AuthSession {
   }
 }
 
-export function shouldLogoutAfterUnauthorized(tokenUsed: string | null, currentSession: AuthSession | null) {
-  if (!currentSession || !tokenUsed) {
-    return false
-  }
-
-  return tokenUsed === currentSession.accessToken
-}
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient()

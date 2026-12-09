@@ -16,7 +16,7 @@ import EventSeatOutlinedIcon from '@mui/icons-material/EventSeatOutlined'
 import LocalMoviesOutlinedIcon from '@mui/icons-material/LocalMoviesOutlined'
 import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
@@ -24,7 +24,7 @@ import { listCinemas, listMovies, listRooms } from '../../movies/api/moviesApi'
 import { listShowtimes } from '../../reservations/api/reservationsApi'
 import heroImage from '../../../assets/hero.png'
 export function HomePage() {
-  const nowMs = Date.now()
+  const [nowMs] = useState(() => Date.now())
   const { isAuthenticated } = useAuth()
 
   const moviesQuery = useQuery({
