@@ -112,7 +112,7 @@ export function AppLayout({ children }: PropsWithChildren) {
                 <Button component={RouterLink} to="/movies" color="inherit">
                   Movies
                 </Button>
-                <Button component={RouterLink} to="/register" color="inherit">
+                <Button component={RouterLink} to="/register" variant="outlined">
                   Register
                 </Button>
                 <Button component={RouterLink} to="/login" variant="contained">
