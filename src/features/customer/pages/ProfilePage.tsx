@@ -1,4 +1,4 @@
-import { Alert, Card, CardContent, Chip, Stack, Typography } from '@mui/material'
+import { Alert, Card, CardContent, Stack, Typography } from '@mui/material'
 import { useAuth } from '../../auth/hooks/useAuth'
 
 export function ProfilePage() {
@@ -20,19 +20,16 @@ export function ProfilePage() {
         <CardContent>
           <Stack spacing={1.5}>
             <Typography variant="body2" color="text.secondary">
-              User ID
+              User ID: {session.userId}
             </Typography>
-            <Typography variant="subtitle1">{session.userId}</Typography>
 
             <Typography variant="body2" color="text.secondary">
-              Email
+              Email: {session.email}
             </Typography>
-            <Typography variant="subtitle1">{session.email}</Typography>
 
             <Typography variant="body2" color="text.secondary">
-              Role
+              Role: {session.role}
             </Typography>
-            <Chip size="small" label={session.role} color="primary" sx={{ width: 'fit-content' }} />
           </Stack>
         </CardContent>
       </Card>
