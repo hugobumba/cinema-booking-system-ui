@@ -1,44 +1,92 @@
 # Cinema Booking System UI
 
-Frontend em React + TypeScript para o Cinema Booking System API.
+React + TypeScript frontend for catalog browsing, showtime selection, and seat reservation.
 
-## Setup
+## Objective
 
-1. Instalar dependências:
-   ```bash
-   npm install
-   ```
-2. Configurar variáveis de ambiente:
-   ```bash
-   cp .env.example .env
-   ```
-3. Executar aplicação:
-   ```bash
-   npm run dev
-   ```
+Demonstrate a complete cinema booking flow integrated with the API:
 
-## Scripts
+- visitor: browse catalog and showtimes
+- customer: reserve and confirm seats
+- administrator: manage catalog and operations
 
-- `npm run lint` — valida ESLint
-- `npm run format:check` — valida Prettier
-- `npm run test` — executa testes (Vitest)
-- `npm run build` — type-check + build
-- `npm run generate:types` — gera tipos OpenAPI
+## Main features
 
-## Estrutura
+- Movies catalog and movie details
+- Upcoming showtimes with runtime refresh
+- Step-by-step reservation flow (selection, summary, confirmation)
+- Customer area (`My reservations`, `Profile`)
+- Admin area (management and operations)
+- Role-based route protection with `401` handling
 
-```text
-src/
-  app/         # bootstrap, router
-  features/    # módulos por funcionalidade
-  shared/      # tema, layout, api e utilitários
+## Technology stack
+
+- React 19 + TypeScript
+- Vite
+- React Router
+- TanStack React Query
+- Axios
+- Material UI
+- Vitest + Testing Library
+
+## Requirements
+
+- Node.js 20+
+- npm
+
+## Configuration
+
+Copy the environment template:
+
+```bash
+cd /Users/ctw04252/Desktop/github/cbs/cinema-booking-system-ui
+cp .env.example .env
 ```
 
-## Auth Security Notes
+Main variables:
 
-- Access token is persisted in `localStorage` for UX simplicity.
-- This approach is vulnerable to token theft in case of XSS.
-- UI logout clears local state, cache, and storage, but it does not revoke JWT server-side.
-- API token expiration is enforced on protected endpoints; expired sessions are cleared after a `401` response.
-- Showtime timestamps are rendered in the browser local timezone because API payloads currently use zone-less date-times.
+- `VITE_API_URL` (for example: `http://localhost:8090`)
+- `VITE_RESERVATION_EXPIRATION_MINUTES` (functional default: `10`)
+
+## Run locally
+
+```bash
+cd /Users/ctw04252/Desktop/github/cbs/cinema-booking-system-ui
+npm install
+npm run dev
+```
+
+## Tests and build
+
+```bash
+cd /Users/ctw04252/Desktop/github/cbs/cinema-booking-system-ui
+npm run test
+npm run build
+```
+
+Useful scripts:
+
+- `npm run lint`
+- `npm run format:check`
+- `npm run generate:types`
+
+## API integration
+
+- Expected local API: `http://localhost:8090`
+- OpenAPI is consumed to generate TypeScript types in the frontend
+
+## Additional documentation
+
+- Architecture: `docs/architecture.md`
+- User flows: `docs/user-flows.md`
+- Supporting images:
+  - `docs/images/catalog.png`
+  - `docs/images/reservation.png`
+
+## Known limitations
+
+- JWT is stored in `localStorage` for UX simplicity.
+- Client-side logout does not revoke tokens server-side.
+- Showtime dates are rendered in the browser local timezone.
+- The admin statistics page is marked as "coming soon".
 
