@@ -1,15 +1,20 @@
 import {
   Alert,
+  Avatar,
   Box,
   Button,
   Card,
   CardContent,
+  CardMedia,
   Chip,
-  Divider,
   Skeleton,
   Stack,
   Typography,
 } from '@mui/material'
+import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined'
+import EventSeatOutlinedIcon from '@mui/icons-material/EventSeatOutlined'
+import LocalMoviesOutlinedIcon from '@mui/icons-material/LocalMoviesOutlined'
+import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
@@ -17,34 +22,7 @@ import { useAuth } from '../../auth/hooks/useAuth'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
 import { listCinemas, listMovies, listRooms } from '../../movies/api/moviesApi'
 import { listShowtimes } from '../../reservations/api/reservationsApi'
-
-function formatDateTime(value: string | undefined) {
-  if (!value) {
-    return 'TBD'
-  }
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return value
-  }
-
-  return new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
-}
-
-function formatPrice(value: number | undefined) {
-  if (typeof value !== 'number') {
-    return 'N/A'
-  }
-
-  return new Intl.NumberFormat('en-GB', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value)
-}
-
+import heroImage from '../../../assets/hero.png'
 export function HomePage() {
   const nowMs = Date.now()
   const { isAuthenticated } = useAuth()
@@ -70,21 +48,17 @@ export function HomePage() {
   })
 
   const featuredMovies = useMemo(() => {
-    return (moviesQuery.data ?? []).slice(0, 6)
+    return (moviesQuery.data ?? []).slice(0, 3)
   }, [moviesQuery.data])
-
-  const moviesById = useMemo(() => {
+  useMemo(() => {
     return new Map((moviesQuery.data ?? []).map((movie) => [movie.id, movie]))
-  }, [moviesQuery.data])
-
-  const roomsById = useMemo(() => {
+  }, [moviesQuery.data]);
+  useMemo(() => {
     return new Map((roomsQuery.data ?? []).map((room) => [room.id, room]))
-  }, [roomsQuery.data])
-
-  const cinemasById = useMemo(() => {
+  }, [roomsQuery.data]);
+  useMemo(() => {
     return new Map((cinemasQuery.data ?? []).map((cinema) => [cinema.id, cinema]))
-  }, [cinemasQuery.data])
-
+  }, [cinemasQuery.data]);
   const upcomingShowtimes = useMemo(() => {
     return [...(showtimesQuery.data ?? [])]
       .filter((showtime) => {
@@ -102,37 +76,51 @@ export function HomePage() {
       })
       .slice(0, 8)
   }, [nowMs, showtimesQuery.data])
+  useMemo(() => {
+    const now = new Date(nowMs)
+    return upcomingShowtimes.filter((showtime) => {
+      if (!showtime.startTime) {
+        return false
+      }
 
-  const sessionsError = showtimesQuery.error ?? roomsQuery.error ?? cinemasQuery.error
-
-  const getVenueLabel = (roomId: number | undefined) => {
-    const room = roomsById.get(roomId)
-    const cinema = cinemasById.get(room?.cinemaId)
-
-    const cinemaLabel = cinema?.name ?? (room?.cinemaId ? `Cinema #${room.cinemaId}` : 'Cinema N/A')
-    const roomLabel = room?.number ?? roomId ?? 'N/A'
-
-    return `${cinemaLabel} - Room ${roomLabel}`
-  }
-
+      const start = new Date(showtime.startTime)
+      return (
+        start.getFullYear() === now.getFullYear() &&
+        start.getMonth() === now.getMonth() &&
+        start.getDate() === now.getDate()
+      )
+    }).length
+  }, [nowMs, upcomingShowtimes]);
   return (
-    <Stack spacing={4}>
-      <Card variant="outlined">
-        <CardContent>
-          <Stack spacing={2}>
-            <Typography variant="h3" component="h1">
-              Book your next movie night in seconds
+    <Stack spacing={4.5}>
+      <Card
+        variant="outlined"
+        sx={{
+          position: 'relative',
+          overflow: 'hidden',
+          minHeight: 300,
+          backgroundImage: `linear-gradient(108deg, rgba(10, 12, 16, 0.9) 15%, rgba(10, 12, 16, 0.55) 60%), url(${heroImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          borderColor: 'rgba(255,255,255,0.12)',
+        }}
+      >
+        <CardContent sx={{ p: { xs: 3, md: 4 }, height: '100%' }}>
+          <Stack spacing={2.25} sx={{ maxWidth: 720 }}>
+            <Chip icon={<TheaterComedyOutlinedIcon />} label="Now in cinemas" sx={{ width: 'fit-content' }} />
+            <Typography variant="h3" component="h1" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
+              Your next movie night starts here
             </Typography>
-            <Typography color="text.secondary">
-              Browse movies, pick a session, and reserve your seats online. To complete a reservation, you need to be
-              signed in.
+            <Typography sx={{ color: 'rgba(255,255,255,0.84)', maxWidth: 640 }}>
+              Discover what is playing, find the best session, and reserve your seats in seconds. Reservation checkout
+              requires sign-in.
             </Typography>
-            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-              <Button component={RouterLink} to="/movies" variant="contained">
-                View movies
+            <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap', pt: 0.5 }}>
+              <Button component={RouterLink} to="/movies" variant="contained" size="large">
+                Browse movies
               </Button>
               {!isAuthenticated ? (
-                <Button component={RouterLink} to="/login" variant="outlined">
+                <Button component={RouterLink} to="/login" variant="outlined" size="large">
                   Sign in to reserve
                 </Button>
               ) : null}
@@ -142,16 +130,21 @@ export function HomePage() {
       </Card>
 
       <Stack spacing={2}>
-        <Typography variant="h5" component="h2">
-          Featured movies
-        </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Typography variant="h5" component="h2" sx={{ fontWeight: 600 }}>
+            Featured movies
+          </Typography>
+          <Button component={RouterLink} to="/movies" size="small">
+            View full catalog
+          </Button>
+        </Box>
 
         {moviesQuery.isLoading ? (
-          <Stack spacing={1.5}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
             {Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} variant="rounded" height={88} />
+              <Skeleton key={index} variant="rounded" height={280} />
             ))}
-          </Stack>
+          </Box>
         ) : null}
 
         {moviesQuery.isError ? (
@@ -163,153 +156,116 @@ export function HomePage() {
         ) : null}
 
         {!moviesQuery.isLoading && !moviesQuery.isError && featuredMovies.length > 0 ? (
-          <Stack spacing={1.25}>
-            {featuredMovies.map((movie) => (
-              <Card key={movie.id} variant="outlined">
-                <CardContent>
-                  <Stack spacing={1}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+            {featuredMovies.map((movie) => {
+              const hasMovieId = typeof movie.id === 'number'
+
+              return (
+                <Card key={movie.id ?? movie.title} variant="outlined" sx={{ display: 'flex', flexDirection: 'column' }}>
+                  {movie.posterUrl ? (
+                    <CardMedia component="img" image={movie.posterUrl} alt={movie.title ?? 'Movie poster'} sx={{ height: 190 }} />
+                  ) : (
+                    <Box
+                      sx={{
+                        height: 190,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: 'rgba(255,255,255,0.04)',
+                        borderBottom: 1,
+                        borderColor: 'divider',
+                      }}
+                    >
+                      <LocalMoviesOutlinedIcon sx={{ fontSize: 42, color: 'text.secondary' }} />
+                    </Box>
+                  )}
+
+                  <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, flex: 1 }}>
                     <Typography variant="h6">{movie.title ?? 'Untitled movie'}</Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{
+                        minHeight: 44,
+                        display: '-webkit-box',
+                        overflow: 'hidden',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                      }}
+                    >
                       {movie.description ?? 'No description available for this movie.'}
                     </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+                    <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
                       <Chip size="small" label={movie.genre ?? 'Unknown genre'} variant="outlined" />
-                      <Button component={RouterLink} to={`/movies/${movie.id}`} size="small" variant="text">
+                      <Chip size="small" label={`${movie.durationInMinutes ?? '?'} min`} variant="outlined" />
+                    </Box>
+                    <Box sx={{ mt: 'auto', pt: 0.5 }}>
+                      <Button
+                        component={RouterLink}
+                        to={hasMovieId ? `/movies/${movie.id}` : '/movies'}
+                        size="small"
+                        variant="text"
+                        disabled={!hasMovieId}
+                      >
                         View details
                       </Button>
                     </Box>
-                  </Stack>
-                </CardContent>
-              </Card>
-            ))}
-          </Stack>
-        ) : null}
-      </Stack>
-
-      <Divider />
-
-      <Stack spacing={2}>
-        <Typography variant="h5" component="h2">
-          Upcoming sessions
-        </Typography>
-
-        {showtimesQuery.isLoading ? (
-          <Stack spacing={1.5}>
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} variant="rounded" height={88} />
-            ))}
-          </Stack>
-        ) : null}
-
-        {sessionsError ? <Alert severity="error">{getApiErrorMessage(sessionsError, 'Could not load sessions.')}</Alert> : null}
-
-        {!showtimesQuery.isLoading && !sessionsError && upcomingShowtimes.length === 0 ? (
-          <Alert severity="info">No upcoming sessions available right now.</Alert>
-        ) : null}
-
-        {!showtimesQuery.isLoading && !sessionsError && upcomingShowtimes.length > 0 ? (
-          <Stack spacing={1.25}>
-            {upcomingShowtimes.map((showtime) => {
-              const movieTitle = moviesById.get(showtime.movieId)?.title ?? `Movie #${showtime.movieId ?? 'N/A'}`
-              const hasShowtimeId = typeof showtime.id === 'number'
-
-              return (
-                <Card key={`${showtime.id ?? movieTitle}-${showtime.startTime ?? 'time'}`} variant="outlined">
-                  <CardContent>
-                    <Stack spacing={1}>
-                      <Typography variant="subtitle1">{movieTitle}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {formatDateTime(showtime.startTime)}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {getVenueLabel(showtime.roomId)}
-                      </Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
-                        <Typography variant="body2">Price: {formatPrice(showtime.price)}</Typography>
-                        <Button
-                          component={RouterLink}
-                          to={hasShowtimeId ? `/showtimes/${showtime.id}/reserve` : '/movies'}
-                          size="small"
-                          variant="contained"
-                          disabled={!hasShowtimeId}
-                        >
-                          Reserve seats
-                        </Button>
-                      </Box>
-                    </Stack>
                   </CardContent>
                 </Card>
               )
             })}
-          </Stack>
+          </Box>
         ) : null}
       </Stack>
 
-      <Divider />
-
       <Stack spacing={2}>
-        <Typography variant="h5" component="h2">
-          How it works
+        <Typography variant="h5" component="h2" sx={{ fontWeight: 600 }}>
+          Cinema experience, streamlined
         </Typography>
 
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-          <Card variant="outlined" sx={{ flex: 1 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 1.5 }}>
+          <Card variant="outlined" sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
             <CardContent>
-              <Typography variant="subtitle1">1. Choose a movie</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Explore current titles and open the one you want to watch.
-              </Typography>
+              <Stack spacing={1.2}>
+                <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 34, height: 34 }}>
+                  <LocalMoviesOutlinedIcon fontSize="small" />
+                </Avatar>
+                <Typography variant="subtitle1">Smart discovery</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Browse current releases and session availability from one clean interface.
+                </Typography>
+              </Stack>
             </CardContent>
           </Card>
-          <Card variant="outlined" sx={{ flex: 1 }}>
-            <CardContent>
-              <Typography variant="subtitle1">2. Pick your session</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Select the date, time, and room that best fits your schedule.
-              </Typography>
-            </CardContent>
-          </Card>
-          <Card variant="outlined" sx={{ flex: 1 }}>
-            <CardContent>
-              <Typography variant="subtitle1">3. Reserve seats</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Sign in, choose your seats, and confirm the reservation.
-              </Typography>
-            </CardContent>
-          </Card>
-        </Stack>
-      </Stack>
 
-      <Stack spacing={2}>
-        <Typography variant="h5" component="h2">
-          Why book with us
-        </Typography>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5}>
-          <Card variant="outlined" sx={{ flex: 1 }}>
+          <Card variant="outlined" sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
             <CardContent>
-              <Typography variant="subtitle1">Fast checkout</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Reserve in a few clicks with a clean and direct flow.
-              </Typography>
+              <Stack spacing={1.2}>
+                <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 34, height: 34 }}>
+                  <EventSeatOutlinedIcon fontSize="small" />
+                </Avatar>
+                <Typography variant="subtitle1">Fast reservation flow</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Move from movie selection to seat booking quickly, with transparent pricing.
+                </Typography>
+              </Stack>
             </CardContent>
           </Card>
-          <Card variant="outlined" sx={{ flex: 1 }}>
+
+          <Card variant="outlined" sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
             <CardContent>
-              <Typography variant="subtitle1">Reliable seat availability</Typography>
-              <Typography variant="body2" color="text.secondary">
-                See seats and session options updated with current data.
-              </Typography>
+              <Stack spacing={1.2}>
+                <Avatar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', width: 34, height: 34 }}>
+                  <ConfirmationNumberOutlinedIcon fontSize="small" />
+                </Avatar>
+                <Typography variant="subtitle1">Always in control</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Keep your reservations organized in your account and manage them whenever needed.
+                </Typography>
+              </Stack>
             </CardContent>
           </Card>
-          <Card variant="outlined" sx={{ flex: 1 }}>
-            <CardContent>
-              <Typography variant="subtitle1">Clear reservation history</Typography>
-              <Typography variant="body2" color="text.secondary">
-                Keep track of your bookings in one place.
-              </Typography>
-            </CardContent>
-          </Card>
-        </Stack>
+        </Box>
       </Stack>
     </Stack>
   )
