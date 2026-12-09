@@ -20,6 +20,14 @@ function toAuthSession(response: AuthResponse): AuthSession {
   }
 }
 
+export function shouldLogoutAfterUnauthorized(tokenUsed: string | null, currentSession: AuthSession | null) {
+  if (!currentSession || !tokenUsed) {
+    return false
+  }
+
+  return tokenUsed === currentSession.accessToken
+}
+
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<AuthSession | null>(() => loadAuthSession())
@@ -58,13 +66,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     configureHttpClientAuth({
       resolveToken: () => session?.accessToken ?? null,
-      onUnauthorized: () => {
+      onUnauthorized: (tokenUsed) => {
         setSession((currentSession) => {
-          if (currentSession) {
+          if (shouldLogoutAfterUnauthorized(tokenUsed, currentSession)) {
             clearAuthSession()
             queryClient.clear()
+            return null
           }
-          return null
+          return currentSession
         })
       },
     })

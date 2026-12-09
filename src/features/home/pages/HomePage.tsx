@@ -1,17 +1,18 @@
-import { Alert, Stack, Typography } from '@mui/material'
+import {Button, Stack, Typography} from '@mui/material'
+import {Link as RouterLink} from "react-router";
 
 export function HomePage() {
   return (
     <Stack spacing={2}>
       <Typography variant="h4" component="h1">
-        Frontend em preparação
+        Página inicial em preparação
       </Typography>
       <Typography color="text.secondary">
-        A base da aplicação está pronta para integrar autenticação, filmes, salas, sessões e reservas.
+        Enquanto aguarda veja os filmes que estão em cartaz e reserve seu ingresso.
       </Typography>
-      <Alert severity="info">
-        Configure <code>VITE_API_URL</code> para apontar para a API antes de consumir endpoints.
-      </Alert>
+      <Button component={RouterLink} to="/movies" variant="contained">
+        Open catalog
+      </Button>
     </Stack>
   )
 }
