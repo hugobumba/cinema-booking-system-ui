@@ -200,6 +200,8 @@ export function ShowtimeReservationPage() {
 
   // Restores persisted draft whenever showtime or authenticated user changes.
   /* eslint-disable react-hooks/set-state-in-effect */
+  // Restores persisted draft whenever showtime or authenticated user changes.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!hasValidShowtimeId) {
       return
@@ -210,6 +212,7 @@ export function ShowtimeReservationPage() {
     setSelectedSeatIds(restoredDraft.selectedSeatIds)
     setReservationId(restoredDraft.reservationId)
     setReservation(null)
+  /* eslint-enable react-hooks/set-state-in-effect */
     setReservationError(null)
   }, [currentUserId, hasValidShowtimeId, parsedShowtimeId])
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -365,10 +368,15 @@ export function ShowtimeReservationPage() {
     setReservationError(null)
     setReservation(null)
     setReservationId(null)
-    await createReservationMutation.mutateAsync({
-      showtimeId: parsedShowtimeId,
-      seatIds: effectiveSelectedSeatIds,
-    })
+
+    try {
+      await createReservationMutation.mutateAsync({
+        showtimeId: parsedShowtimeId,
+        seatIds: effectiveSelectedSeatIds,
+      })
+    } catch {
+      // onError already exposes a user-facing message and refreshes seat availability.
+    }
   }
 
   const confirmPendingReservation = async () => {
@@ -376,7 +384,11 @@ export function ShowtimeReservationPage() {
       return
     }
 
-    await confirmReservationMutation.mutateAsync(currentReservation.id)
+    try {
+      await confirmReservationMutation.mutateAsync(currentReservation.id)
+    } catch {
+      // onError already surfaces the confirmation failure state in the UI.
+    }
   }
 
   if (!hasValidShowtimeId) {
