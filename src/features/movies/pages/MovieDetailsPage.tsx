@@ -11,9 +11,10 @@ import {
   Typography,
 } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
-import { getMovieById, listShowtimesByMovie } from '../api/moviesApi'
+import { getMovieById, listCinemas, listRooms, listShowtimesByMovie } from '../api/moviesApi'
 
 function formatDateTime(value: string | undefined) {
   if (!value) {
@@ -44,6 +45,7 @@ function formatPrice(value: number | undefined) {
 
 export function MovieDetailsPage() {
   const { movieId } = useParams<{ movieId: string }>()
+  const [nowMs] = useState(() => Date.now())
   const parsedMovieId = Number(movieId)
   const hasValidMovieId = Number.isFinite(parsedMovieId) && parsedMovieId > 0
 
@@ -58,6 +60,51 @@ export function MovieDetailsPage() {
     queryFn: () => listShowtimesByMovie(parsedMovieId),
     enabled: hasValidMovieId,
   })
+
+  const roomsQuery = useQuery({
+    queryKey: ['rooms'],
+    queryFn: listRooms,
+  })
+
+  const cinemasQuery = useQuery({
+    queryKey: ['cinemas'],
+    queryFn: listCinemas,
+  })
+
+  const upcomingShowtimes = useMemo(() => {
+    return [...(showtimesQuery.data ?? [])]
+      .filter((showtime) => {
+        if (!showtime.startTime) {
+          return false
+        }
+
+        const startMs = new Date(showtime.startTime).getTime()
+        return Number.isFinite(startMs) && startMs > nowMs
+      })
+      .sort((a, b) => {
+        const timeA = new Date(a.startTime ?? '').getTime()
+        const timeB = new Date(b.startTime ?? '').getTime()
+        return timeA - timeB
+      })
+  }, [nowMs, showtimesQuery.data])
+
+  const roomsById = useMemo(() => {
+    return new Map((roomsQuery.data ?? []).map((room) => [room.id, room]))
+  }, [roomsQuery.data])
+
+  const cinemasById = useMemo(() => {
+    return new Map((cinemasQuery.data ?? []).map((cinema) => [cinema.id, cinema]))
+  }, [cinemasQuery.data])
+
+  const getShowtimeVenueLabel = (roomId: number | undefined) => {
+    const room = roomsById.get(roomId)
+    const cinema = cinemasById.get(room?.cinemaId)
+
+    const cinemaLabel = cinema?.name ?? (room?.cinemaId ? `Cinema: ${room.cinemaId}` : 'Cinema N/A')
+    const roomLabel = room?.number ?? roomId ?? 'N/A'
+
+    return `${cinemaLabel} - Room ${roomLabel}`
+  }
 
   if (!hasValidMovieId) {
     return <Alert severity="error">Invalid movie identifier.</Alert>
@@ -106,6 +153,9 @@ export function MovieDetailsPage() {
         <Typography variant="h5" component="h2">
           Sessions
         </Typography>
+        <Typography variant="caption" color="text.secondary">
+          Session times are shown in your browser local timezone.
+        </Typography>
 
         {showtimesQuery.isLoading ? (
           <Stack spacing={1.5}>
@@ -119,19 +169,19 @@ export function MovieDetailsPage() {
           <Alert severity="error">{getApiErrorMessage(showtimesQuery.error, 'Could not load sessions for this movie.')}</Alert>
         ) : null}
 
-        {!showtimesQuery.isLoading && !showtimesQuery.isError && showtimesQuery.data?.length === 0 ? (
-          <Alert severity="info">No sessions available for this movie yet.</Alert>
+        {!showtimesQuery.isLoading && !showtimesQuery.isError && upcomingShowtimes.length === 0 ? (
+          <Alert severity="info">No upcoming sessions available for this movie.</Alert>
         ) : null}
 
-        {!showtimesQuery.isLoading && !showtimesQuery.isError && showtimesQuery.data && showtimesQuery.data.length > 0 ? (
+        {!showtimesQuery.isLoading && !showtimesQuery.isError && upcomingShowtimes.length > 0 ? (
           <Stack spacing={1.5}>
-            {showtimesQuery.data.map((showtime) => (
+            {upcomingShowtimes.map((showtime) => (
               <Card key={showtime.id} variant="outlined">
                 <CardContent>
                   <Stack spacing={1}>
                     <Typography variant="subtitle1">{formatDateTime(showtime.startTime)}</Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Room #{showtime.roomId ?? 'N/A'}
+                      {getShowtimeVenueLabel(showtime.roomId)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       Price: {formatPrice(showtime.price)}

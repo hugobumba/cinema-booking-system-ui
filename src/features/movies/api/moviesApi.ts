@@ -1,5 +1,5 @@
 import { httpClient } from '../../../shared/api/httpClient'
-import type { MovieGenre, MovieResponse, ShowtimeResponse } from '../types/movieTypes'
+import type { CinemaResponse, MovieGenre, MovieResponse, RoomResponse, ShowtimeResponse } from '../types/movieTypes'
 
 export async function listMovies(genre?: MovieGenre): Promise<MovieResponse[]> {
   const response = await httpClient.get<MovieResponse[]>('/api/movies', {
@@ -19,6 +19,16 @@ export async function listShowtimesByMovie(movieId: number): Promise<ShowtimeRes
     params: { movieId },
   })
 
+  return response.data
+}
+
+export async function listRooms(): Promise<RoomResponse[]> {
+  const response = await httpClient.get<RoomResponse[]>('/api/rooms')
+  return response.data
+}
+
+export async function listCinemas(): Promise<CinemaResponse[]> {
+  const response = await httpClient.get<CinemaResponse[]>('/api/cinemas')
   return response.data
 }
 

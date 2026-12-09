@@ -36,6 +36,7 @@ function formatGenreLabel(genre: string | undefined) {
 
 export function MoviesCatalogPage() {
   const [genreFilter, setGenreFilter] = useState<MovieGenre | 'ALL'>('ALL')
+  const [brokenPosterMovieIds, setBrokenPosterMovieIds] = useState<number[]>([])
 
   const selectedGenre = useMemo(() => (genreFilter === 'ALL' ? undefined : genreFilter), [genreFilter])
 
@@ -111,7 +112,39 @@ export function MoviesCatalogPage() {
               <Card>
                 <CardActionArea component={RouterLink} to={`/movies/${movie.id}`}>
                   {movie.posterUrl ? (
-                    <CardMedia component="img" height="280" image={movie.posterUrl} alt={movie.title ?? 'Movie poster'} />
+                    typeof movie.id === 'number' && brokenPosterMovieIds.includes(movie.id) ? (
+                      <Box
+                        sx={{
+                          height: 280,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          bgcolor: 'action.hover',
+                        }}
+                      >
+                        <Typography color="text.secondary">No poster</Typography>
+                      </Box>
+                    ) : (
+                      <CardMedia
+                        component="img"
+                        height="280"
+                        image={movie.posterUrl}
+                        alt={movie.title ?? 'Movie poster'}
+                        onError={() => {
+                          if (typeof movie.id !== 'number') {
+                            return
+                          }
+
+                          setBrokenPosterMovieIds((current) => {
+                            if (current.includes(movie.id as number)) {
+                              return current
+                            }
+
+                            return [...current, movie.id as number]
+                          })
+                        }}
+                      />
+                    )
                   ) : (
                     <Box
                       sx={{
