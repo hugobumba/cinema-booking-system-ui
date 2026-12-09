@@ -1,13 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute'
-import { AdminDashboardPage } from '../../features/admin/pages/AdminDashboardPage'
 import { AdminManagementPage } from '../../features/admin/pages/AdminManagementPage'
 import { AdminOperationsPage } from '../../features/admin/pages/AdminOperationsPage'
 import { AdminStatsPage } from '../../features/admin/pages/AdminStatsPage'
 import { ForbiddenPage } from '../../features/auth/pages/ForbiddenPage'
 import { LoginPage } from '../../features/auth/pages/LoginPage'
 import { RegisterPage } from '../../features/auth/pages/RegisterPage'
-import { CustomerDashboardPage } from '../../features/customer/pages/CustomerDashboardPage'
 import { MyReservationsPage } from '../../features/customer/pages/MyReservationsPage'
 import { ProfilePage } from '../../features/customer/pages/ProfilePage'
 import { HomePage } from '../../features/home/pages/HomePage'
@@ -24,21 +22,22 @@ export function AppRouter() {
       <Route path="/forbidden" element={<ForbiddenPage />} />
 
       <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>
-        <Route path="/customer" element={<CustomerDashboardPage />} />
         <Route path="/customer/reservations" element={<MyReservationsPage />} />
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
-        <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/admin/manage" element={<AdminManagementPage />} />
         <Route path="/admin/operations" element={<AdminOperationsPage />} />
         <Route path="/admin/stats" element={<AdminStatsPage />} />
       </Route>
 
-      <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'CUSTOMER']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['CUSTOMER', 'ADMIN']} />}>
+        <Route path="/showtimes/:showtimeId/reserve" element={<ShowtimeReservationPage />} />
+      </Route>
+
+      <Route>
         <Route path="/movies" element={<MoviesCatalogPage />} />
         <Route path="/movies/:movieId" element={<MovieDetailsPage />} />
-        <Route path="/showtimes/:showtimeId/reserve" element={<ShowtimeReservationPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
