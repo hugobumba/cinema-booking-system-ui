@@ -33,12 +33,12 @@ export function AppRouter() {
 
       <Route element={<ProtectedRoute allowedRoles={['CUSTOMER', 'ADMIN']} />}>
         <Route path="/showtimes/:showtimeId/reserve" element={<ShowtimeReservationPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
       <Route>
         <Route path="/movies" element={<MoviesCatalogPage />} />
         <Route path="/movies/:movieId" element={<MovieDetailsPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
