@@ -22,7 +22,7 @@ import { useAuth } from '../../auth/hooks/useAuth'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
 import { listCinemas, listMovies, listRooms } from '../../movies/api/moviesApi'
 import { listShowtimes } from '../../reservations/api/reservationsApi'
-import heroImage from '../../../assets/hero.png'
+
 export function HomePage() {
   const [nowMs] = useState(() => Date.now())
   const { isAuthenticated } = useAuth()
@@ -99,7 +99,6 @@ export function HomePage() {
           position: 'relative',
           overflow: 'hidden',
           minHeight: 300,
-          backgroundImage: `linear-gradient(108deg, rgba(10, 12, 16, 0.9) 15%, rgba(10, 12, 16, 0.55) 60%), url(${heroImage})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           borderColor: 'rgba(255,255,255,0.12)',

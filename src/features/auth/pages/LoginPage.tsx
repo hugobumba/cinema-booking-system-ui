@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, Box, Button, Paper, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Link, Paper, Stack, TextField, Typography } from '@mui/material'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
@@ -81,7 +81,10 @@ export function LoginPage() {
           </Button>
 
           <Typography variant="body2" color="text.secondary">
-            No account yet? <RouterLink to="/register">Create one</RouterLink>
+            No account yet?{' '}
+            <Link component={RouterLink} to="/register" sx={{ color: 'primary.main', fontWeight: 600 }}>
+              Create one
+            </Link>
           </Typography>
         </Stack>
       </Paper>

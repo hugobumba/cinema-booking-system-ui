@@ -38,12 +38,19 @@ export function MoviesCatalogPage() {
   const [genreFilter, setGenreFilter] = useState<MovieGenre | 'ALL'>('ALL')
   const [brokenPosterMovieIds, setBrokenPosterMovieIds] = useState<number[]>([])
 
-  const selectedGenre = useMemo(() => (genreFilter === 'ALL' ? undefined : genreFilter), [genreFilter])
-
   const moviesQuery = useQuery({
-    queryKey: ['movies', selectedGenre],
-    queryFn: () => listMovies(selectedGenre),
+    queryKey: ['movies'],
+    queryFn: listMovies,
   })
+
+  const filteredMovies = useMemo(() => {
+    const allMovies = moviesQuery.data ?? []
+    if (genreFilter === 'ALL') {
+      return allMovies
+    }
+
+    return allMovies.filter((movie) => movie.genre === genreFilter)
+  }, [genreFilter, moviesQuery.data])
 
   return (
     <Stack spacing={3}>
@@ -101,13 +108,13 @@ export function MoviesCatalogPage() {
         <Alert severity="error">{getApiErrorMessage(moviesQuery.error, 'Could not load movies right now.')}</Alert>
       ) : null}
 
-      {!moviesQuery.isLoading && !moviesQuery.isError && moviesQuery.data?.length === 0 ? (
+      {!moviesQuery.isLoading && !moviesQuery.isError && filteredMovies.length === 0 ? (
         <Alert severity="info">No movies found for the selected filter.</Alert>
       ) : null}
 
-      {!moviesQuery.isLoading && !moviesQuery.isError && moviesQuery.data && moviesQuery.data.length > 0 ? (
+      {!moviesQuery.isLoading && !moviesQuery.isError && filteredMovies.length > 0 ? (
         <Grid container spacing={2}>
-          {moviesQuery.data.map((movie) => (
+          {filteredMovies.map((movie) => (
             <Grid key={movie.id} size={{ xs: 12, sm: 6, md: 4 }}>
               <Card>
                 <CardActionArea component={RouterLink} to={`/movies/${movie.id}`}>

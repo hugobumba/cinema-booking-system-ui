@@ -1,10 +1,8 @@
 import { httpClient } from '../../../shared/api/httpClient'
-import type { CinemaResponse, MovieGenre, MovieResponse, RoomResponse, ShowtimeResponse } from '../types/movieTypes'
+import type { CinemaResponse, MovieResponse, RoomResponse, ShowtimeResponse } from '../types/movieTypes'
 
-export async function listMovies(genre?: MovieGenre): Promise<MovieResponse[]> {
-  const response = await httpClient.get<MovieResponse[]>('/api/movies', {
-    params: genre ? { genre } : undefined,
-  })
+export async function listMovies(): Promise<MovieResponse[]> {
+  const response = await httpClient.get<MovieResponse[]>('/api/movies')
 
   return response.data
 }
