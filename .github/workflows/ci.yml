@@ -8,6 +8,8 @@ on:
 jobs:
   lint-test-build:
     runs-on: ubuntu-latest
+    env:
+      VITE_API_URL: http://localhost:8090
 
     steps:
       - name: Checkout
