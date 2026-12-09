@@ -17,7 +17,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
 import { useAuth } from '../../auth/hooks/useAuth'
-import { cancelReservation, confirmReservation, listReservations } from '../../reservations/api/reservationsApi'
+import { listMovies } from '../../movies/api/moviesApi'
+import { cancelReservation, confirmReservation, listReservations, listSeatsByRoom, listShowtimes } from '../../reservations/api/reservationsApi'
 import type { ReservationResponse } from '../../reservations/types/reservationTypes'
 
 type ReservationStatusFilter = 'ALL' | 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'EXPIRED'
@@ -67,6 +68,14 @@ function hasReservationId(reservation: ReservationResponse): reservation is Rese
   return typeof reservation.id === 'number'
 }
 
+function formatSeatReference(seatRow: string | undefined, seatNumber: string | undefined) {
+  if (!seatRow && !seatNumber) {
+    return null
+  }
+
+  return `${seatRow ?? '?'}${seatNumber ?? '?'}`
+}
+
 export function MyReservationsPage() {
   const queryClient = useQueryClient()
   const { session } = useAuth()
@@ -96,6 +105,64 @@ export function MyReservationsPage() {
 
     return source.filter((reservation) => reservation.status === statusFilter)
   }, [reservationsQuery.data, statusFilter])
+
+  const showtimesQuery = useQuery({
+    queryKey: ['showtimes', 'all'],
+    queryFn: listShowtimes,
+    enabled: filteredReservations.length > 0,
+  })
+
+  const moviesQuery = useQuery({
+    queryKey: ['movies', 'all'],
+    queryFn: () => listMovies(),
+    enabled: filteredReservations.length > 0,
+  })
+
+  const showtimeById = useMemo(() => {
+    return new Map((showtimesQuery.data ?? []).map((showtime) => [showtime.id, showtime]))
+  }, [showtimesQuery.data])
+
+  const movieTitleById = useMemo(() => {
+    return new Map((moviesQuery.data ?? []).map((movie) => [movie.id, movie.title ?? `Movie #${movie.id}`]))
+  }, [moviesQuery.data])
+
+  const roomIds = useMemo(() => {
+    const ids = new Set<number>()
+    for (const reservation of filteredReservations) {
+      const showtime = showtimeById.get(reservation.showtimeId)
+      if (typeof showtime?.roomId === 'number') {
+        ids.add(showtime.roomId)
+      }
+    }
+    return [...ids].sort((a, b) => a - b)
+  }, [filteredReservations, showtimeById])
+
+  const seatsByRoomQuery = useQuery({
+    queryKey: ['seats', 'rooms', roomIds],
+    queryFn: async () => {
+      const entries = await Promise.all(
+        roomIds.map(async (roomId) => [roomId, await listSeatsByRoom(roomId)] as const),
+      )
+      return new Map(entries)
+    },
+    enabled: roomIds.length > 0,
+  })
+
+  const seatReferenceById = useMemo(() => {
+    const references = new Map<number, string>()
+    for (const roomSeats of seatsByRoomQuery.data?.values() ?? []) {
+      for (const seat of roomSeats) {
+        if (typeof seat.id !== 'number') {
+          continue
+        }
+        const reference = formatSeatReference(seat.seatRow, seat.seatNumber)
+        if (reference) {
+          references.set(seat.id, reference)
+        }
+      }
+    }
+    return references
+  }, [seatsByRoomQuery.data])
 
   const mutationError = confirmMutation.error ?? cancelMutation.error
 
@@ -140,6 +207,10 @@ export function MyReservationsPage() {
         <Alert severity="error">{getApiErrorMessage(mutationError, 'Could not update reservation status.')}</Alert>
       ) : null}
 
+      {seatsByRoomQuery.isError ? (
+        <Alert severity="warning">Could not enrich seat references. Showing seat IDs instead.</Alert>
+      ) : null}
+
       {!reservationsQuery.isLoading && !reservationsQuery.isError && filteredReservations.length === 0 ? (
         <Alert severity="info">No reservations found for the selected status.</Alert>
       ) : null}
@@ -156,10 +227,21 @@ export function MyReservationsPage() {
                   </Box>
 
                   <Typography variant="body2" color="text.secondary">
-                    Session ID: {reservation.showtimeId ?? 'N/A'}
+                    Session: {(() => {
+                      const showtime = showtimeById.get(reservation.showtimeId)
+                      if (!showtime) {
+                        return `#${reservation.showtimeId ?? 'N/A'}`
+                      }
+
+                      const movieTitle = movieTitleById.get(showtime.movieId) ?? `Movie #${showtime.movieId ?? 'N/A'}`
+                      return `${movieTitle} - ${formatDateTime(showtime.startTime)}`
+                    })()}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Seats: {(reservation.seatIds ?? []).join(', ') || 'N/A'}
+                    Seats:{' '}
+                    {(reservation.seatIds ?? [])
+                      .map((seatId) => seatReferenceById.get(seatId) ?? `#${seatId}`)
+                      .join(', ') || 'N/A'}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     Created: {formatDateTime(reservation.createdAt)}

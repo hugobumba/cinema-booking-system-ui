@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
 import { env } from '../../../shared/config/env'
+import { useAuth } from '../../auth/hooks/useAuth'
 import {
   confirmReservation,
   createReservation,
@@ -29,6 +30,54 @@ import {
 import type { ReservationResponse, SeatResponse, SeatVisualState } from '../types/reservationTypes'
 
 const stepLabels = ['Seats', 'Summary', 'Confirmation']
+
+type ReservationDraft = {
+  reservationId: number | null
+  selectedSeatIds: number[]
+}
+
+function getReservationDraftKey(showtimeId: number, userId: number | null) {
+  return `cbs.reservation.draft.user.${userId ?? 'anonymous'}.${showtimeId}`
+}
+
+function loadReservationDraft(showtimeId: number, userId: number | null): ReservationDraft {
+  if (typeof window === 'undefined') {
+    return { reservationId: null, selectedSeatIds: [] }
+  }
+
+  const raw = sessionStorage.getItem(getReservationDraftKey(showtimeId, userId))
+  if (!raw) {
+    return { reservationId: null, selectedSeatIds: [] }
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as ReservationDraft
+    return {
+      reservationId: typeof parsed.reservationId === 'number' ? parsed.reservationId : null,
+      selectedSeatIds: Array.isArray(parsed.selectedSeatIds)
+        ? parsed.selectedSeatIds.filter((value): value is number => typeof value === 'number')
+        : [],
+    }
+  } catch {
+    return { reservationId: null, selectedSeatIds: [] }
+  }
+}
+
+function saveReservationDraft(showtimeId: number, userId: number | null, draft: ReservationDraft) {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  sessionStorage.setItem(getReservationDraftKey(showtimeId, userId), JSON.stringify(draft))
+}
+
+function clearReservationDraft(showtimeId: number, userId: number | null) {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  sessionStorage.removeItem(getReservationDraftKey(showtimeId, userId))
+}
 
 function formatDateTime(value: string | undefined) {
   if (!value) {
@@ -104,12 +153,18 @@ function formatCountdown(remainingSeconds: number | null) {
 
 export function ShowtimeReservationPage() {
   const queryClient = useQueryClient()
+  const { session } = useAuth()
+  const currentUserId = typeof session?.userId === 'number' ? session.userId : null
   const { showtimeId } = useParams<{ showtimeId: string }>()
   const parsedShowtimeId = Number(showtimeId)
   const hasValidShowtimeId = Number.isFinite(parsedShowtimeId) && parsedShowtimeId > 0
+  const initialDraft = hasValidShowtimeId
+    ? loadReservationDraft(parsedShowtimeId, currentUserId)
+    : { reservationId: null, selectedSeatIds: [] }
 
-  const [activeStep, setActiveStep] = useState(0)
-  const [selectedSeatIds, setSelectedSeatIds] = useState<number[]>([])
+  const [activeStep, setActiveStep] = useState(initialDraft.reservationId ? 2 : 0)
+  const [selectedSeatIds, setSelectedSeatIds] = useState<number[]>(initialDraft.selectedSeatIds)
+  const [reservationId, setReservationId] = useState<number | null>(initialDraft.reservationId)
   const [reservation, setReservation] = useState<ReservationResponse | null>(null)
   const [reservationError, setReservationError] = useState<string | null>(null)
   const [nowMs, setNowMs] = useState(() => Date.now())
@@ -135,13 +190,51 @@ export function ShowtimeReservationPage() {
   })
 
   const reservationStatusQuery = useQuery({
-    queryKey: ['reservation', reservation?.id],
-    queryFn: () => getReservationById(reservation?.id as number),
-    enabled: typeof reservation?.id === 'number' && activeStep === 2,
-    refetchInterval: reservation?.status === 'PENDING' ? 5000 : false,
+    queryKey: ['reservation', reservationId],
+    queryFn: () => getReservationById(reservationId as number),
+    enabled: typeof reservationId === 'number' && activeStep === 2,
+    refetchInterval: (query) => (query.state.data?.status === 'PENDING' ? 5000 : false),
   })
 
   const currentReservation = reservationStatusQuery.data ?? reservation
+
+  useEffect(() => {
+    if (!hasValidShowtimeId) {
+      return
+    }
+
+    const restoredDraft = loadReservationDraft(parsedShowtimeId, currentUserId)
+    setActiveStep(restoredDraft.reservationId ? 2 : 0)
+    setSelectedSeatIds(restoredDraft.selectedSeatIds)
+    setReservationId(restoredDraft.reservationId)
+    setReservation(null)
+    setReservationError(null)
+  }, [currentUserId, hasValidShowtimeId, parsedShowtimeId])
+
+  useEffect(() => {
+    if (!hasValidShowtimeId) {
+      return
+    }
+
+    saveReservationDraft(parsedShowtimeId, currentUserId, {
+      reservationId,
+      selectedSeatIds,
+    })
+  }, [currentUserId, hasValidShowtimeId, parsedShowtimeId, reservationId, selectedSeatIds])
+
+  useEffect(() => {
+    if (!hasValidShowtimeId) {
+      return
+    }
+
+    if (!currentReservation) {
+      return
+    }
+
+    if (currentReservation.status === 'CONFIRMED' || currentReservation.status === 'CANCELLED' || currentReservation.status === 'EXPIRED') {
+      clearReservationDraft(parsedShowtimeId, currentUserId)
+    }
+  }, [currentReservation, currentUserId, hasValidShowtimeId, parsedShowtimeId])
 
   useEffect(() => {
     if (activeStep !== 2 || currentReservation?.status !== 'PENDING') {
@@ -160,6 +253,8 @@ export function ShowtimeReservationPage() {
     onSuccess: (createdReservation) => {
       setReservationError(null)
       setReservation(createdReservation)
+      setReservationId(createdReservation.id ?? null)
+      setSelectedSeatIds((createdReservation.seatIds ?? []).filter((value): value is number => typeof value === 'number'))
       setActiveStep(2)
       queryClient.invalidateQueries({ queryKey: ['seats', 'available', parsedShowtimeId] })
     },
@@ -187,6 +282,11 @@ export function ShowtimeReservationPage() {
     return new Set((availableSeatsQuery.data ?? []).map((seat) => seat.id).filter((value): value is number => typeof value === 'number'))
   }, [availableSeatsQuery.data])
 
+  const effectiveSelectedSeatIds = useMemo(
+    () => selectedSeatIds.filter((seatId) => availableSeatIdSet.has(seatId)),
+    [availableSeatIdSet, selectedSeatIds],
+  )
+
   const sortedSeats = useMemo(() => {
     return [...(seatsQuery.data ?? [])].sort((a, b) => {
       const rowA = a.seatRow ?? 'Z'
@@ -213,12 +313,27 @@ export function ShowtimeReservationPage() {
   }, [sortedSeats])
 
   const showtimePrice = showtimeQuery.data?.price
-  const totalPrice = typeof showtimePrice === 'number' ? showtimePrice * selectedSeatIds.length : undefined
+  const totalPrice = typeof showtimePrice === 'number' ? showtimePrice * effectiveSelectedSeatIds.length : undefined
 
   const selectedSeats = useMemo(() => {
-    const selected = new Set(selectedSeatIds)
+    const selected = new Set(effectiveSelectedSeatIds)
     return sortedSeats.filter((seat) => typeof seat.id === 'number' && selected.has(seat.id))
-  }, [selectedSeatIds, sortedSeats])
+  }, [effectiveSelectedSeatIds, sortedSeats])
+
+  const selectedSeatLabels = (() => {
+    const labelById = new Map<number, string>()
+    for (const seat of sortedSeats) {
+      if (typeof seat.id === 'number') {
+        labelById.set(seat.id, seatLabel(seat))
+      }
+    }
+
+    if (currentReservation?.seatIds && currentReservation.seatIds.length > 0) {
+      return currentReservation.seatIds.map((seatId) => labelById.get(seatId) ?? `#${seatId}`)
+    }
+
+    return selectedSeats.map((seat) => seatLabel(seat))
+  })()
 
   const expirationTimestamp = getExpiryTimestamp(currentReservation?.createdAt)
   const remainingSeconds =
@@ -226,6 +341,10 @@ export function ShowtimeReservationPage() {
 
   const toggleSeatSelection = (seatId: number) => {
     setSelectedSeatIds((current) => {
+      if (!availableSeatIdSet.has(seatId)) {
+        return current
+      }
+
       if (current.includes(seatId)) {
         return current.filter((value) => value !== seatId)
       }
@@ -241,9 +360,11 @@ export function ShowtimeReservationPage() {
 
   const createPendingReservation = async () => {
     setReservationError(null)
+    setReservation(null)
+    setReservationId(null)
     await createReservationMutation.mutateAsync({
       showtimeId: parsedShowtimeId,
-      seatIds: selectedSeatIds,
+      seatIds: effectiveSelectedSeatIds,
     })
   }
 
@@ -301,9 +422,19 @@ export function ShowtimeReservationPage() {
 
       {activeStep === 0 ? (
         <Stack spacing={2}>
-          <Typography variant="h6" component="h2">
-            Choose seats
-          </Typography>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+            <Typography variant="h6" component="h2">
+              Choose seats
+            </Typography>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={() => availableSeatsQuery.refetch()}
+              disabled={availableSeatsQuery.isLoading}
+            >
+              Refresh availability
+            </Button>
+          </Box>
 
           {seatsQuery.isLoading || availableSeatsQuery.isLoading ? (
             <Stack spacing={1.5}>
@@ -327,7 +458,7 @@ export function ShowtimeReservationPage() {
             <Alert severity="info">No seats are configured for this room.</Alert>
           ) : null}
 
-          {!seatsQuery.isLoading && !availableSeatsQuery.isLoading && sortedSeats.length > 0 ? (
+          {!seatsQuery.isLoading && !availableSeatsQuery.isLoading && !availableSeatsQuery.isError && sortedSeats.length > 0 ? (
             <Stack spacing={1.5}>
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                 <Chip size="small" label="Available" color="success" variant="outlined" />
@@ -355,7 +486,7 @@ export function ShowtimeReservationPage() {
                         return null
                       }
 
-                      const isSelected = selectedSeatIds.includes(seat.id)
+                      const isSelected = effectiveSelectedSeatIds.includes(seat.id)
                       const isAvailable = availableSeatIdSet.has(seat.id)
                       const visualState: SeatVisualState = isSelected
                         ? 'selected'
@@ -372,6 +503,8 @@ export function ShowtimeReservationPage() {
                           variant={visualState === 'selected' ? 'contained' : 'outlined'}
                           color={visualState === 'occupied' ? 'error' : visualState === 'selected' ? 'primary' : 'success'}
                           disabled={disabled}
+                          aria-label={`Seat ${seatLabel(seat)} is ${visualState}`}
+                          aria-pressed={visualState === 'selected'}
                           onClick={() => toggleSeatSelection(seat.id as number)}
                         >
                           {seatLabel(seat)}
@@ -387,11 +520,11 @@ export function ShowtimeReservationPage() {
           <Divider />
 
           <Typography variant="body2" color="text.secondary">
-            Selected seats: {selectedSeatIds.length} | Total: {formatPrice(totalPrice)}
+            Selected seats: {effectiveSelectedSeatIds.length} | Total: {formatPrice(totalPrice)}
           </Typography>
 
           <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button variant="contained" onClick={goToSummary} disabled={selectedSeatIds.length === 0}>
+            <Button variant="contained" onClick={goToSummary} disabled={effectiveSelectedSeatIds.length === 0}>
               Continue
             </Button>
           </Box>
@@ -411,7 +544,7 @@ export function ShowtimeReservationPage() {
                   Session: {formatDateTime(showtimeQuery.data?.startTime)}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Seats: {selectedSeats.map((seat) => seatLabel(seat)).join(', ')}
+                  Seats: {selectedSeatLabels.join(', ')}
                 </Typography>
                 <Typography variant="subtitle1">Total: {formatPrice(totalPrice)}</Typography>
               </Stack>
@@ -451,7 +584,7 @@ export function ShowtimeReservationPage() {
                       Status: {currentReservation.status ?? 'N/A'}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Seats: {selectedSeats.map((seat) => seatLabel(seat)).join(', ')}
+                      Seats: {selectedSeatLabels.join(', ')}
                     </Typography>
                     <Typography variant="subtitle1">Total: {formatPrice(currentReservation.totalPrice)}</Typography>
                   </Stack>

@@ -23,6 +23,11 @@ export async function listAvailableSeats(showtimeId: number): Promise<SeatRespon
   return response.data
 }
 
+export async function listShowtimes() {
+  const response = await httpClient.get<ShowtimeResponse[]>('/api/showtimes')
+  return response.data
+}
+
 export async function createReservation(payload: ReservationCreateRequest): Promise<ReservationResponse> {
   const response = await httpClient.post<ReservationResponse>('/api/reservations', payload)
   return response.data
