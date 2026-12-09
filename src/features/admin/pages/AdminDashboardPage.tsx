@@ -21,9 +21,6 @@ export function AdminDashboardPage() {
         <Button component={RouterLink} to="/admin/operations" variant="outlined">
           Reservations & users
         </Button>
-        <Button component={RouterLink} to="/admin/stats" variant="outlined">
-          Stats
-        </Button>
         <Button component={RouterLink} to="/profile" variant="outlined">
           Profile
         </Button>

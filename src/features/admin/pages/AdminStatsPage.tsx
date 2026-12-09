@@ -8,7 +8,7 @@ export function AdminStatsPage() {
       </Typography>
 
       <Typography color="text.secondary">
-        Statistics will appear here as soon as dedicated backend endpoints are available.
+        This area is intentionally marked as coming soon until dedicated backend endpoints are available.
       </Typography>
 
       <Card variant="outlined">

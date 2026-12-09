@@ -1,5 +1,5 @@
-import LocalMoviesIcon from '@mui/icons-material/LocalMovies'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import LocalMoviesIcon from '@mui/icons-material/LocalMovies'
 import { AppBar, Box, Button, Container, Menu, MenuItem, Toolbar, Typography } from '@mui/material'
 import { useState, type MouseEvent, type PropsWithChildren } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
@@ -73,13 +73,12 @@ export function AppLayout({ children }: PropsWithChildren) {
                     </Menu>
                   </>
                 ) : null}
-                {isAdmin ? (
-                  <Button component={RouterLink} to="/movies" color="inherit">
-                    Movies
-                  </Button>
-                ) : null}
+
                 {isAdmin ? (
                   <>
+                    <Button component={RouterLink} to="/movies" color="inherit">
+                      Movies
+                    </Button>
                     <Button color="inherit" endIcon={<KeyboardArrowDownIcon />} onClick={openUserMenu}>
                       {userDisplayName}
                     </Button>
@@ -98,9 +97,6 @@ export function AppLayout({ children }: PropsWithChildren) {
                       </MenuItem>
                       <MenuItem component={RouterLink} to="/admin/operations" onClick={closeUserMenu}>
                         Reservations & users
-                      </MenuItem>
-                      <MenuItem component={RouterLink} to="/admin/stats" onClick={closeUserMenu}>
-                        Stats
                       </MenuItem>
                       <MenuItem onClick={handleLogout}>Logout</MenuItem>
                     </Menu>
