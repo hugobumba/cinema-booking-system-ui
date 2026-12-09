@@ -11,9 +11,10 @@ import {
   Typography,
 } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
+import { useNowMs } from '../../../shared/hooks/useNowMs'
 import { getMovieById, listCinemas, listRooms, listShowtimesByMovie } from '../api/moviesApi'
 
 function formatDateTime(value: string | undefined) {
@@ -45,7 +46,7 @@ function formatPrice(value: number | undefined) {
 
 export function MovieDetailsPage() {
   const { movieId } = useParams<{ movieId: string }>()
-  const [nowMs] = useState(() => Date.now())
+  const nowMs = useNowMs(30_000)
   const parsedMovieId = Number(movieId)
   const hasValidMovieId = Number.isFinite(parsedMovieId) && parsedMovieId > 0
 
@@ -59,6 +60,7 @@ export function MovieDetailsPage() {
     queryKey: ['showtimes', 'movie', parsedMovieId],
     queryFn: () => listShowtimesByMovie(parsedMovieId),
     enabled: hasValidMovieId,
+    refetchInterval: 60_000,
   })
 
   const roomsQuery = useQuery({

@@ -16,15 +16,16 @@ import EventSeatOutlinedIcon from '@mui/icons-material/EventSeatOutlined'
 import LocalMoviesOutlinedIcon from '@mui/icons-material/LocalMoviesOutlined'
 import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { getApiErrorMessage } from '../../../shared/api/getApiErrorMessage'
+import { useNowMs } from '../../../shared/hooks/useNowMs'
 import { listCinemas, listMovies, listRooms } from '../../movies/api/moviesApi'
 import { listShowtimes } from '../../reservations/api/reservationsApi'
 
 export function HomePage() {
-  const [nowMs] = useState(() => Date.now())
+  const nowMs = useNowMs(30_000)
   const { isAuthenticated } = useAuth()
 
   const moviesQuery = useQuery({
@@ -35,6 +36,7 @@ export function HomePage() {
   const showtimesQuery = useQuery({
     queryKey: ['showtimes', 'home'],
     queryFn: listShowtimes,
+    refetchInterval: 60_000,
   })
 
   const roomsQuery = useQuery({
