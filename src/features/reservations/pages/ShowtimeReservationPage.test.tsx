@@ -40,7 +40,7 @@ const showtime: ShowtimeResponse = {
   id: 10,
   roomId: 1,
   movieId: 1,
-  startTime: '2099-01-01T20:00:00',
+  startTime: '2099-01-01T20:00:00Z',
   price: 10,
 }
 
@@ -100,7 +100,7 @@ function buildReservation(overrides: Partial<ReservationResponse> = {}): Reserva
     seatIds: [1],
     totalPrice: 10,
     status: 'PENDING',
-    createdAt: '2099-01-01T18:00:00',
+    createdAt: '2099-01-01T18:00:00Z',
     ...overrides,
   }
 }
