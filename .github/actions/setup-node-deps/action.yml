@@ -1,0 +1,12 @@
+name: Setup Node + dependencies
+description: Node (versão do .nvmrc) com cache npm e npm ci
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund
