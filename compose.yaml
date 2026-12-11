@@ -1,0 +1,12 @@
+# Correr localmente a imagem de produção da UI (nginx).
+# Com a API a correr em localhost:8090, faz build apontando para ela:
+#   VITE_API_URL=http://localhost:8090 docker compose up --build
+# -> http://localhost:8080
+services:
+  ui:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8090}
+    ports:
+      - '8080:8080'

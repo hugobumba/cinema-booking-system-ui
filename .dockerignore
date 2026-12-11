@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+node_modules
+dist
+coverage
+docs
+deploy
+.env
+.env.*
+compose*.yaml
+README.md
+Dockerfile

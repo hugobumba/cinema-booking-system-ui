@@ -1,0 +1,37 @@
+# Workflow reutilizável: lint, formatação, typecheck, testes e build.
+# Chamado por feature.yml, pr.yml e main.yml.
+name: CI (reusable)
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-build:
+    name: Lint, test & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_API_URL: http://localhost:8090
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node + dependencies
+        uses: ./.github/actions/setup-node-deps
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Format check (Prettier)
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npx tsc -b
+
+      - name: Unit tests (Vitest)
+        run: npm run test
+
+      - name: Build
+        run: npm run build

@@ -1,0 +1,20 @@
+# Ambiente "test" na VPS (projeto compose: cinema-ui).
+# O Caddy (projeto cinema-api) encaminha "/" para ui:8080 através da rede externa cinema-net.
+name: cinema-ui
+
+services:
+  ui:
+    image: ${UI_IMAGE:-ghcr.io/hugobumba/cinema-booking-system-ui}:${UI_IMAGE_TAG:?UI_IMAGE_TAG em falta}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks: [cinema-net]
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+networks:
+  cinema-net:
+    external: true
