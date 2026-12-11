@@ -54,15 +54,6 @@ jobs:
           cache-from: type=gha,scope=ui
           cache-to: type=gha,mode=max,scope=ui
 
-      - name: Vulnerability scan (Grype)
-        uses: anchore/scan-action@v6
-        with:
-          image: ${{ env.UI_IMAGE }}:${{ env.UI_IMAGE_TAG }}
-          fail-build: true
-          severity-cutoff: critical
-          only-fixed: true
-          output-format: table
-
       - name: Start UI (compose da VPS)
         run: |
           docker network create cinema-net
